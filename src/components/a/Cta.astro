@@ -1,0 +1,38 @@
+---
+// Concept A pre-footer call to action: headline, one line of copy, demo + phone buttons, green glow.
+// `compact` is the trimmer version used on blog posts.
+import { contact } from '../../data/site';
+
+interface Props {
+  id?:       string;
+  demoHref?: string;
+  compact?:  boolean;
+}
+
+const { id, demoHref = '#', compact = false } = Astro.props;
+---
+<section class:list={['cta', { compact }]} id={id}>
+  <div class="wrap cta-in">
+    <h2>Feel confident about your cyber defense.</h2>
+    <p class="muted">See a live-fire exercise in your own environment. 30 minutes, no slides.</p>
+    <div class="cta-btns">
+      <a href={demoHref} class="btn btn-brand btn-lg">Request a demo</a>
+      <a href={`tel:${contact.phone.replaceAll('.', '')}`} class="btn btn-ghost btn-lg">{contact.phone}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { padding: 8rem 0; text-align: center; position: relative; overflow: hidden; }
+  .cta::before { content: ''; position: absolute; inset: auto 0 -40%; height: 80%; background: radial-gradient(closest-side, rgba(132, 189, 0, 0.3), transparent); }
+  .cta-in { position: relative; display: grid; justify-items: center; gap: 1.25rem; }
+  .cta h2 { font-size: clamp(2.4rem, 5vw, 4rem); max-width: 18ch; }
+  .cta p { font-size: 1.1rem; margin-bottom: 1rem; }
+  .cta-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+
+  .compact { padding: clamp(3.5rem, 6vw, 5rem) 0; }
+  .compact::before { inset: auto 0 -55%; }
+  .compact .cta-in { gap: 1rem; }
+  .compact h2 { font-size: clamp(1.9rem, 3.4vw, 2.75rem); max-width: 24ch; text-wrap: balance; }
+  .compact p { font-size: 1.05rem; margin-bottom: 0.5rem; }
+</style>

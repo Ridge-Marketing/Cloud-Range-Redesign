@@ -1,0 +1,69 @@
+/* Concept A: shared tokens and base styles for every concept A page (homepage, blog posts).
+   Imported by those pages only, so nothing here reaches concepts B or C. Rules sit under :where(.a)
+   so they stay low-specificity: any page or component rule overrides them. */
+.a {
+  --bg:        #070a08;
+  --bg-2:      #0e120f;
+  --panel:     #131814;
+  --line:      rgba(255, 255, 255, 0.08);
+  --line-2:    rgba(255, 255, 255, 0.14);
+  --text:      #eff3ef;
+  --muted:     #97a39b;
+  --green:     #84bd00;
+  --green-ink: #0b1402;
+  --purple:    #9300fe;
+  --purple-2:  #a733ff;
+  --purple-t:  #c08bff;
+  --lime:      #9ad62a;
+  --lime-2:    #b4ec4a;
+  --red:       #ff5d5d;
+  --amber:     #ff8500;
+  --cut:       clamp(20px, 3vw, 44px);
+  --radius:    10px;  /* corner radius for every card, panel and photo */
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+:where(.a) .wrap { width: min(1240px, 100% - 32px); margin-inline: auto; }
+:where(.a) .mono { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 0.78rem; letter-spacing: 0.02em; }
+:where(.a) .muted { color: var(--muted); }
+:where(.a) .center { text-align: center; }
+:where(.a) .label { color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; }
+:where(.a) :is(h1, h2, h3) { font-family: 'Space Grotesk Variable', 'Inter Variable', sans-serif; font-weight: 600; letter-spacing: -0.02em; line-height: 1.08; }
+:where(.a) h2 { font-size: clamp(2rem, 4vw, 3.1rem); }
+:where(.a) h3 { font-size: 1.2rem; letter-spacing: -0.01em; }
+:where(.a) a { text-decoration: none; }
+
+/* Light sections: same components, tokens swapped. Green shifts darker so it
+   still reads as "humans / defense" with text-level contrast on white. */
+:where(.a) .light {
+  --bg:       #f4f6f2;
+  --bg-2:     #ffffff;
+  --panel:    #ffffff;
+  --line:     #e0e6dc;
+  --line-2:   #d0d9cb;
+  --text:     #0f1410;
+  --muted:    #56625a;
+  --lime:     #4c8a00;
+  --purple-t: #7a1fd6;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Hero line grid (56px), faded out with a radial mask. */
+:where(.a) .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 20%, transparent 75%); }
+
+/* Buttons use concept C's styling (square, clipped bottom-right corner), in sentence case. */
+:where(.a) .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 700; font-size: 0.9rem; padding: 0.7rem 1.1rem; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); transition: background 0.2s, color 0.2s, box-shadow 0.2s; white-space: nowrap; }
+:where(.a) .btn-lg { padding: 1.1rem 1.6rem; font-size: 1rem; }
+:where(.a) .btn-brand { background: var(--green); color: #0a0a0a; }
+:where(.a) .btn-brand:hover { background: #fff; color: #0a0a0a; }
+:where(.a) .btn-purple { background: var(--purple); color: #fff; }
+:where(.a) .btn-purple:hover { background: var(--purple-2); color: #fff; }
+:where(.a) .btn-ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.12); clip-path: none; }
+:where(.a) .btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--green); color: var(--green); }
+:where(.a) .link-quiet { color: var(--muted); font-size: 0.9rem; }
+:where(.a) .link-quiet:hover { color: var(--text); }

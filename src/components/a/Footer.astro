@@ -1,0 +1,39 @@
+---
+// Concept A site footer: brand block, four link columns from shared data, legal row.
+import Logo from '../Logo.astro';
+import { footer, contact } from '../../data/site';
+---
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <div class="ftr-brand">
+      <Logo tone="light" />
+      <p class="muted">Validate cyber readiness of humans &amp; AI agents.</p>
+      <p class="muted"><a href={`mailto:${contact.email}`}>{contact.email}</a><br />{contact.phone}</p>
+    </div>
+    {footer.map((col) => (
+      <div>
+        <p class="mono label">{col.title}</p>
+        <ul>{col.links.map((l) => <li><a href="#">{l}</a></li>)}</ul>
+      </div>
+    ))}
+  </div>
+  <div class="wrap ftr-legal mono muted">
+    <span>© 2026 Cloud Range</span>
+    <a href="#">Privacy policy</a>
+  </div>
+</footer>
+
+<style>
+  .ftr { padding: 4rem 0 6rem; background: var(--bg-2); }
+  .ftr-in { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 2rem; }
+  .ftr-brand { display: grid; gap: 1rem; align-content: start; }
+  .ftr ul { display: grid; gap: 0.55rem; margin-top: 1rem; }
+  .ftr li a, .ftr-brand a { color: var(--text); font-size: 0.9rem; opacity: 0.8; }
+  .ftr li a:hover { color: var(--lime); opacity: 1; }
+  .ftr-legal { display: flex; justify-content: space-between; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+
+  @media (max-width: 1080px) {
+    .ftr-in { grid-template-columns: 1fr 1fr; }
+    .ftr-brand { grid-column: 1 / -1; }
+  }
+</style>

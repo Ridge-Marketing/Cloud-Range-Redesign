@@ -11,7 +11,7 @@ const current = Astro.url.pathname.replace(/\/$/, '');
 <nav class="concept-bar" aria-label="Design concepts">
   <a href="/" class="all">All concepts</a>
   {concepts.map((c) => (
-    <a href={c.href} aria-current={current === c.href ? 'page' : undefined}>{c.label}</a>
+    <a href={c.href} aria-current={current === c.href || current.startsWith(`${c.href}/`) ? 'page' : undefined}>{c.label}</a>
   ))}
 </nav>
 
