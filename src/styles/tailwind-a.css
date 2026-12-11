@@ -1,9 +1,9 @@
-/* Tailwind for concept A only. Theme + utilities, no Preflight, so the page's own base styles stay in charge. */
+/* Tailwind for concept A v2 only. Theme + utilities, no Preflight, so the page's own base styles stay in charge. */
 @layer theme, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 
-@source '../pages/concept-a.astro';
+@source '../pages/concept-a-v2.astro';
 
 @theme {
   --animate-marquee: marquee 40s linear infinite;

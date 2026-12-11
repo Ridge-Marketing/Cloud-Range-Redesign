@@ -22,7 +22,7 @@ const { title, description, date, author, categories, image, imageAlt } = post.d
 const dateLabel = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const words     = (post.body ?? '').split(/\s+/).filter(Boolean).length;
 const readMins  = Math.max(1, Math.round(words / 230));
-const demoHref  = '/concept-a#demo';
+const demoHref  = '/concept-a-v2#demo';
 ---
 <Base title={`${title} — Cloud Range`} description={description}>
   <div class="a">
@@ -34,7 +34,7 @@ const demoHref  = '/concept-a#demo';
           <div class="grid-bg" aria-hidden="true"></div>
           <div class="wrap post-hdr-in">
             <nav class="crumbs mono" aria-label="Breadcrumb">
-              <a href="/concept-a#resources">News</a>
+              <a href="/concept-a-v2#resources">News</a>
               <span aria-hidden="true">/</span>
               <span>{categories[0]}</span>
             </nav>

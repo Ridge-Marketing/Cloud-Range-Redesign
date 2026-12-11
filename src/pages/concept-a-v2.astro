@@ -1,0 +1,694 @@
+---
+// Concept A — "Command"
+// Dark, technical, product-forward. Positions Cloud Range alongside the
+// SentinelOne / Cloudflare / Palo Alto tier: the hero *is* the product.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Header from '../components/a/Header.astro';
+import Footer from '../components/a/Footer.astro';
+import Cta from '../components/a/Cta.astro';
+import Icon from '../components/Icon.astro';
+import HeroTopology from '../components/HeroTopology.astro';
+import '../styles/concept-a.css';
+import '../styles/tailwind-a.css';
+import type { IconName } from '../data/icons';
+import {
+  hero, products, stats, steps, industries,
+  customers, quote, award, posts,
+} from '../data/site';
+
+import analystImg  from '../assets/photos/analyst-focus.jpg';
+import exerciseImg from '../assets/photos/analyst-floor.jpg';
+import floorImg    from '../assets/photos/eoc-floor.jpg';
+import gridImg     from '../assets/photos/grid-control-room.jpg';
+import cityImg     from '../assets/photos/city-eoc.jpg';
+import labImg      from '../assets/photos/computer-lab.jpg';
+import opsFloorImg from '../assets/photos/ops-floor.jpg';
+
+// Color system: green = humans / defense / success, purple = AI / brand,
+// orange = warnings and "contained", red = adversary.
+const industryPhotos: Record<string, { src: ImageMetadata; alt: string }> = {
+  'Commercial Enterprise':   { src: floorImg,    alt: 'Analysts working at monitors across an open office floor' },
+  'Critical Infrastructure': { src: gridImg,     alt: 'Power plant control room with wall displays' },
+  'Government & Military':   { src: cityImg,     alt: 'Two staff members talking in a city emergency operations center' },
+  'Higher Education':        { src: labImg,      alt: 'Students working together in a university computer lab' },
+  'MSSPs':                   { src: opsFloorImg, alt: 'Large operations floor with rows of workstations and wall displays' },
+};
+
+// Font Awesome Sharp Regular, same set as concept C.
+const productIcons: Record<string, IconName> = {
+  'platform':  'server',
+  'live-fire': 'crosshairs',
+  'ai':        'microchip-ai',
+  'labs':      'flask',
+  'tabletop':  'chess-knight',
+};
+const stepIcons: IconName[] = ['clone', 'bullseye-arrow', 'gauge-high', 'file-certificate'];
+const industryIcons: Record<string, IconName> = {
+  'Commercial Enterprise':   'building',
+  'Critical Infrastructure': 'transformer-bolt',
+  'Government & Military':   'landmark-flag',
+  'Higher Education':        'graduation-cap',
+  'MSSPs':                   'shield-halved',
+};
+const assumed   = ['Training completed', 'Tools deployed', 'AI tested in isolation', 'Annual tabletop'];
+const validated = ['Performance under live attack', 'Detection proven in your stack', 'Agents scored on real decisions', 'Continuous, measured improvement'];
+
+// Real customer logos (sliced from the live site's logo strips), shown in
+// grayscale. Heights are tuned per logo so they read at the same visual weight.
+const customerLogos = [
+  { file: 'ibm',                  name: 'IBM',                  h: 28 },
+  { file: 'aws',                  name: 'AWS',                  h: 34 },
+  { file: 'hca-healthcare',       name: 'HCA Healthcare',       h: 34 },
+  { file: 'anthropic',            name: 'Anthropic',            h: 16 },
+  { file: 'bain',                 name: 'Bain & Company',       h: 32 },
+  { file: 'ey',                   name: 'EY',                   h: 38 },
+  { file: 'travelers',            name: 'Travelers',            h: 28 },
+  { file: 'bluecross-blueshield', name: 'BlueCross BlueShield', h: 32 },
+  { file: 'caci',                 name: 'CACI',                 h: 28 },
+];
+
+const trace = [
+  { who: 'agent', step: 'Alert ingested',         detail: 'EDR · lsass.exe accessed by rundll32',  state: 'ok'   },
+  { who: 'agent', step: 'Enriched & correlated',  detail: '3 related events on FIN-WS-114',        state: 'ok'   },
+  { who: 'agent', step: 'Classified',             detail: 'T1003.001 credential dumping · 0.82',   state: 'ok'   },
+  { who: 'agent', step: 'Proposed: isolate host', detail: 'Outside policy, escalated to human',    state: 'warn' },
+  { who: 'human', step: 'Containment approved',   detail: 'Tier 2 analyst · 2m 14s after alert',   state: 'ok'   },
+];
+
+const aiPoints = [
+  'Agents run the same live-fire scenarios as your analysts',
+  'Every detection, decision, and escalation is scored',
+  'Human-vs-agent benchmarks in the Performance Portal™',
+];
+
+const tactics = [
+  { name: 'Initial access',    state: 't-done' },
+  { name: 'Execution',         state: 't-done' },
+  { name: 'Credential access', state: 't-live' },
+  { name: 'Lateral movement',  state: 't-next' },
+  { name: 'Impact',            state: 't-next' },
+];
+
+const scores = [
+  { who: 'Blue Team · Human', kind: 'human', score: 87, delta: '+12' },
+  { who: 'SOC Agent · AI',    kind: 'ai',    score: 74, delta: '+5'  },
+];
+
+---
+<Base title="Cloud Range — Concept A · Command">
+  <div class="a">
+    <Header />
+
+    <main>
+      <!-- HERO -->
+      <section class="hero">
+        <div class="grid-bg" aria-hidden="true"></div>
+        <div class="wrap hero-in">
+          <div class="hero-copy">
+            <h1>Don’t Assume You’re Ready for an Attack. <span class="prove">Prove it.</span></h1>
+            <p class="lede">{hero.body}</p>
+            <div class="hero-ctas">
+              <a href="#demo" class="btn btn-purple btn-lg">Request a demo</a>
+              <a href="#how" class="btn btn-ghost btn-lg">See how it works</a>
+            </div>
+          </div>
+
+          <div class="hero-vis">
+          <figure class="hero-photo duo duo-purple">
+            <Image src={analystImg} alt="Analyst concentrating on a monitor during an exercise" widths={[600, 900, 1200]} sizes="(max-width: 1080px) 100vw, 640px" loading="eager" />
+            <figcaption class="mono"><b></b>Blue team · exercise floor</figcaption>
+          </figure>
+
+          <!-- Range topology (client's Hero Graphic, restyled) + live scores -->
+          <div class="hero-card">
+            <HeroTopology />
+            <div class="score-chip" aria-label="Live exercise scores">
+              {scores.map((s) => (
+                <div class="score">
+                  <p class="mono label">{s.who}</p>
+                  <p class="num">{s.score}<small>/100</small></p>
+                  <div class:list={['meter', s.kind]}><span style={`width:${s.score}%`}></span></div>
+                </div>
+              ))}
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- LOGOS (inside the hero so its background bleeds through) -->
+        <div class="logos" role="region" aria-label="Customers">
+          <div class="wrap">
+            <p class="mono center muted">The world's most advanced SOCs depend on Cloud Range</p>
+            <!-- Marquee: each list is rendered twice and slides -50%, so the loop is seamless.
+                 Two layers scroll in sync: white logos masked to the edges, color logos masked to the
+                 center, so each logo crossfades to color as it passes the middle. Pauses on hover;
+                 static, white and wrapped under reduced motion. -->
+            <div class="logo-marquee group relative mt-7">
+              <div class="logo-fade-white overflow-hidden">
+                <ul class="flex w-max animate-marquee items-center group-hover:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-7">
+                  {[...customerLogos, ...customerLogos].map((l, i) => {
+                    const copy = i >= customerLogos.length;
+                    return (
+                      <li class:list={['flex shrink-0 items-center px-9', copy && 'motion-reduce:hidden']} aria-hidden={copy ? 'true' : undefined}>
+                        <img class="w-auto max-w-[180px] opacity-70" src={`/logos/white/${l.file}.png`} alt={copy ? '' : l.name} style={`height:${l.h}px`} loading="lazy" decoding="async" />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+              <div class="logo-fade-color pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden" aria-hidden="true">
+                <ul class="flex w-max animate-marquee items-center group-hover:[animation-play-state:paused]">
+                  {[...customerLogos, ...customerLogos].map((l) => (
+                    <li class="flex shrink-0 items-center px-9">
+                      <img class="w-auto max-w-[180px]" src={`/logos/color/${l.file}.png`} alt="" style={`height:${l.h}px`} loading="lazy" decoding="async" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXERCISE FLOOR -->
+      <section class="floor" aria-labelledby="floor-h">
+        <div class="floor-img duo duo-purple">
+          <Image src={exerciseImg} alt="Operations floor with staff working an incident at their workstations" widths={[800, 1400, 2000]} sizes="100vw" />
+        </div>
+        <div class="wrap floor-in">
+          <div class="floor-copy">
+            <p class="eyebrow mono">Live-fire</p>
+            <h2 id="floor-h">Nothing prepares defenders like the real thing.</h2>
+            <p>Real attackers, real tools, real pressure, in a range built to mirror your environment. Your team gets the experience of a breach before it happens to you.</p>
+          </div>
+          <ul class="chips" aria-label="Example live exercise events">
+            <li class="chip red"><span class="mono">09:11:07 · Adversary</span>LSASS memory dump on FIN-WS-114</li>
+            <li class="chip purple"><span class="mono">09:11:19 · SOC agent</span>Flagged credential dumping · 0.82</li>
+            <li class="chip green"><span class="mono">09:13:21 · Blue team</span>Host contained, lateral movement stopped</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- PROBLEM -->
+      <section class="sec light">
+        <div class="wrap split">
+          <div>
+            <p class="eyebrow mono">The readiness gap</p>
+            <h2>Move beyond assumed readiness.</h2>
+          </div>
+          <div class="contrast">
+            <div class="col old">
+              <p class="mono label">Assumed</p>
+              <ul>{assumed.map((t) => <li><Icon name="circle-xmark" class="li-ic" />{t}</li>)}</ul>
+            </div>
+            <div class="col new">
+              <p class="mono label">Validated</p>
+              <ul>{validated.map((t) => <li><Icon name="circle-check" class="li-ic" />{t}</li>)}</ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLATFORM BENTO -->
+      <section class="sec" id="platform">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="eyebrow mono">Platform</p>
+            <h2>One range. Every way your defense gets tested.</h2>
+            <p class="muted">The leading cyber range platform for human readiness and AI validation — fully managed, built on your environment.</p>
+          </div>
+          <div class="bento">
+            {products.map((p, i) => (
+              <a href="#" class:list={['card', `card-${i}`]}>
+                <div class="card-vis" aria-hidden="true">
+                  {p.key === 'platform' && (
+                    <svg viewBox="0 0 320 120" class="mini-topo">
+                      <path d="M40 60 H110 M110 60 L180 25 M110 60 L180 95 M180 25 H260 M180 95 H260 M260 25 V95" />
+                      <rect x="16" y="46" width="48" height="28" rx="6" class="n" /><text x="40" y="64">FW</text>
+                      <rect x="86" y="46" width="48" height="28" rx="6" class="n" /><text x="110" y="64">AD</text>
+                      <rect x="156" y="11" width="48" height="28" rx="6" class="n" /><text x="180" y="29">EDR</text>
+                      <rect x="156" y="81" width="48" height="28" rx="6" class="n" /><text x="180" y="99">OT</text>
+                      <rect x="236" y="11" width="48" height="28" rx="6" class="n g" /><text x="260" y="29">SIEM</text>
+                      <rect x="236" y="81" width="48" height="28" rx="6" class="n p" /><text x="260" y="99">AI</text>
+                    </svg>
+                  )}
+                  {p.key === 'live-fire' && (
+                    <ol class="mini-chain">
+                      {tactics.map((t) => <li class={t.state}>{t.name}</li>)}
+                    </ol>
+                  )}
+                  {p.key === 'ai' && (
+                    <div class="mini-vs">
+                      <p><span>Human</span><i class="h" style="--w:87%"></i><b>87</b></p>
+                      <p><span>Agent</span><i class="ai" style="--w:74%"></i><b>74</b></p>
+                    </div>
+                  )}
+                  {p.key === 'labs' && (
+                    <div class="mini-grid">
+                      {Array.from({ length: 28 }, (_, k) => <i class:list={[k % 7 < 5 - Math.floor(k / 7) % 3 && 'on', k === 17 && 'now']}></i>)}
+                    </div>
+                  )}
+                  {p.key === 'tabletop' && (
+                    <div class="mini-decide">
+                      <p class="mono">Decision 3 of 7 · 09:52</p>
+                      <p class="q">Notify regulators now?</p>
+                      <p class="opts"><span class="pick">Yes, within 1 hr</span><span>Wait for forensics</span></p>
+                    </div>
+                  )}
+                </div>
+                <p class="card-meta"><span class="card-ic"><Icon name={productIcons[p.key]} /></span><span class="mono card-n">0{i + 1}</span></p>
+                <h3>{p.name}</h3>
+                <p class="card-tag">{p.tagline}</p>
+                <p class="muted">{p.body}</p>
+                <span class="card-go mono">Explore →</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- AI -->
+      <section class="sec ai-sec" id="ai">
+        <div class="wrap split">
+          <div>
+            <p class="eyebrow mono">AI Validation Range™</p>
+            <h2>Your SOC agents are about to make decisions. Test them first.</h2>
+            <p class="muted">Agentic AI is moving into detection and response faster than anyone can audit it. Cloud Range puts agents in the same live-fire scenarios as your analysts, then scores behavior, escalation, and outcome side by side.</p>
+            <ul class="checks">
+              {aiPoints.map((c) => <li>{c}</li>)}
+            </ul>
+            <a href="#demo" class="btn btn-ghost">Explore AI validation</a>
+          </div>
+          <div class="trace" role="img" aria-label="Example decision trace: a SOC agent detects and classifies credential dumping, escalates, and a human analyst approves containment">
+            <div class="trace-head">
+              <p class="mono">Decision trace · exercise-0417</p>
+              <p class="mono legend"><span class="h">Human</span><span class="ai">Agent</span></p>
+            </div>
+            <ol>
+              {trace.map((t, i) => (
+                <li class:list={[t.who, t.state]}>
+                  <span class="dot"></span>
+                  <div>
+                    <p class="tr-step">{t.step}</p>
+                    <p class="mono tr-detail">{t.detail}</p>
+                  </div>
+                  <span class="mono tm">+{[0, 4, 12, 31, 134][i]}s</span>
+                </li>
+              ))}
+            </ol>
+            <div class="trace-foot">
+              <div><p class="mono">Agent score</p><p class="v ai">74</p></div>
+              <div><p class="mono">Human score</p><p class="v h">87</p></div>
+              <div><p class="mono">Outcome</p><p class="v ok">Contained</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW -->
+      <section class="sec light" id="how">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="eyebrow mono">How it works</p>
+            <h2>Real experience, before the real incident.</h2>
+          </div>
+          <ol class="steps">
+            {steps.map((s, i) => (
+              <li>
+                <div class="step-top">
+                  <p class="mono step-n">{s.n}</p>
+                  <Icon name={stepIcons[i]} size="1.6rem" class="step-ic" />
+                </div>
+                <h3>{s.title}</h3>
+                <p class="muted">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section class="stats" aria-label="Quantifiable impact">
+        <div class="wrap stats-in">
+          {stats.map((s) => (
+            <div>
+              <p class="stat">{s.value}<span>{s.unit}</span></p>
+              <p class="muted">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- INDUSTRIES -->
+      <section class="sec" id="industries">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="eyebrow mono">Industries</p>
+            <h2>Built for the teams that can't afford a first time.</h2>
+          </div>
+          <ul class="ind">
+            {industries.map((i) => (
+              <li>
+                <a href="#">
+                  <div class="ind-img duo duo-purple duo-soft">
+                    <Image src={industryPhotos[i.name].src} alt={industryPhotos[i.name].alt} widths={[400, 700]} sizes="(max-width: 640px) 100vw, (max-width: 1080px) 33vw, 240px" />
+                  </div>
+                  <div class="ind-body">
+                    <div class="ind-ic"><Icon name={industryIcons[i.name]} /></div>
+                    <h3>{i.name}</h3>
+                    <p class="muted">{i.body}</p>
+                  </div>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- PROOF -->
+      <section class="sec light proof-sec" id="award">
+        <div class="wrap proof">
+          <figure class="quote">
+            <blockquote>“{quote.text}”</blockquote>
+            <figcaption class="mono">— {quote.source}</figcaption>
+          </figure>
+          <div class="award">
+            <Icon name="trophy-star" size="2.25rem" class="award-ic" />
+            <p class="mono label">Award</p>
+            <p class="award-t">{award.title}</p>
+            <p class="muted">{award.body}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESOURCES -->
+      <section class="sec light posts-sec" id="resources">
+        <div class="wrap">
+          <div class="sec-head row">
+            <div>
+              <p class="eyebrow mono">Intel</p>
+              <h2>Latest from Cloud Range</h2>
+            </div>
+            <a href="#" class="link-quiet">All articles →</a>
+          </div>
+          <ul class="posts">
+            {posts.map((p) => (
+              <li>
+                <a href="#">
+                  <p class="mono muted">{p.tag} · {p.date}</p>
+                  <h3>{p.title}</h3>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <Cta id="demo" />
+    </main>
+
+    <Footer />
+  </div>
+</Base>
+
+<style>
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; padding: 5.5rem 0 6rem; }
+  .hero::after { content: ''; position: absolute; width: 720px; height: 720px; right: -120px; top: -200px; background: radial-gradient(closest-side, rgba(132, 189, 0, 0.42), transparent); pointer-events: none; }
+  .hero-in { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1.15fr; gap: 3.5rem; align-items: center; }
+  /* Hero headline: Space Grotesk Medium lead-in, then "PROVE IT." in the stencil face with a lime-to-mint gradient. */
+  h1 { font-size: clamp(2rem, 3.65vw, 3.25rem); font-weight: 500; letter-spacing: -0.027em; line-height: 1.28; }
+  h1 .prove { display: block; margin-top: 0; font-family: 'Saira Stencil One', 'Inter Variable', sans-serif; font-weight: 400; font-size: clamp(3.5rem, 5.75vw, 5.125rem); letter-spacing: 0; line-height: 1.05; text-transform: uppercase; background: linear-gradient(100deg, #a2f900, #5adb78); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { font-size: 1.12rem; color: var(--muted); margin: 1.5rem 0 2.25rem; max-width: 34rem; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  /* Console */
+  .console { background: linear-gradient(180deg, #141a15, #0b0f0c); border: 1px solid var(--line-2); border-radius: var(--radius); box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(132, 189, 0, 0.18), 0 0 80px -20px rgba(132, 189, 0, 0.35); overflow: hidden; }
+  .console-bar { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .console-bar .mono { min-width: 0; font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #252c27; }
+  .live { margin-left: auto; color: var(--red); display: flex; align-items: center; gap: 6px; }
+  .live b { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: 0.25; } }
+  .console-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+  .panel { background: #0c100d; padding: 1.1rem 1.2rem; }
+  .scores { display: grid; gap: 1.1rem; }
+  .num { font-family: 'Space Grotesk Variable', sans-serif; font-size: 2rem; font-weight: 600; line-height: 1.1; margin-top: 0.25rem; }
+  .num small { font-size: 0.85rem; color: var(--muted); font-weight: 400; }
+  .meter { height: 5px; background: #1d241f; border-radius: 3px; margin: 0.5rem 0 0.4rem; overflow: hidden; }
+  .meter span { display: block; height: 100%; background: linear-gradient(90deg, var(--lime), var(--lime-2)); }
+  .meter.ai span { background: linear-gradient(90deg, var(--purple), var(--purple-t)); }
+  .delta { color: var(--lime); font-size: 0.68rem; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; margin: 1rem 0 0.5rem; }
+  .bars span { flex: 1; background: #22302a; border-radius: 3px 3px 0 0; }
+  .bars span.now { background: var(--lime); box-shadow: 0 0 16px rgba(154, 214, 42, 0.5); }
+  .chart-foot { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.66rem; }
+  .chart-foot .up { color: var(--lime); }
+  .feed { grid-column: 1 / -1; }
+  .feed ul { margin-top: 0.6rem; display: grid; gap: 1px; }
+  .feed li { display: grid; grid-template-columns: 70px 82px 1fr auto; gap: 0.75rem; align-items: center; padding: 0.55rem 0; border-top: 1px solid var(--line); font-size: 0.85rem; }
+  .feed .t, .feed .id { font-size: 0.68rem; color: var(--muted); }
+  .feed .id { color: var(--purple-t); }
+  .st { font-size: 0.64rem; text-transform: uppercase; padding: 0.2rem 0.5rem; border-radius: 4px; }
+  .st.detected { color: var(--lime); background: rgba(140, 198, 63, 0.12); }
+  .st.missed { color: var(--red); background: rgba(255, 93, 93, 0.12); }
+  .st.contained { color: var(--amber); background: rgba(255, 133, 0, 0.14); }
+
+  /* Logos */
+  /* Customer logos sit inside the hero, so its background, grid and glow run behind them. */
+  .logos { position: relative; z-index: 1; margin-top: 5.5rem; }
+  /* Complementary masks: white shows at the sides, color in the middle; edges fade to nothing. */
+  .logo-fade-white { mask-image: linear-gradient(to right, transparent, #000 8%, #000 32%, transparent 46%, transparent 54%, #000 68%, #000 92%, transparent); }
+  .logo-fade-color { mask-image: linear-gradient(to right, transparent 32%, #000 46%, #000 54%, transparent 68%); }
+  @media (prefers-reduced-motion: reduce) { .logo-fade-white { mask-image: none; } }
+
+  /* Sections */
+  .sec { padding: 7rem 0; }
+
+  .light .new { background: linear-gradient(160deg, rgba(132, 189, 0, 0.14), #fff 70%); }
+  .light .old li { text-decoration-color: rgba(214, 48, 48, 0.55); }
+  .light .steps li { background: #fff; }
+  .light .steps { box-shadow: 0 20px 40px -28px rgba(15, 35, 10, 0.2); }
+  .light .quote { box-shadow: 0 20px 40px -28px rgba(15, 35, 10, 0.25); }
+  .light .award { background: linear-gradient(160deg, rgba(255, 133, 0, 0.14), #fff 70%); border-color: rgba(255, 133, 0, 0.5); }
+  .light .award .label { color: #a34f00; }
+  .light .posts a:hover { border-color: var(--lime); }
+  .proof-sec { padding-bottom: 3rem; }
+  .posts-sec { padding-top: 3rem; }
+  .sec-head { max-width: 46rem; margin-bottom: 3.5rem; }
+  .sec-head.row { max-width: none; display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
+  .sec-head p.muted { font-size: 1.1rem; margin-top: 1rem; }
+  .eyebrow { color: var(--lime); margin-bottom: 1rem; font-size: 0.82rem; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .split > div > p.muted { margin: 1.25rem 0 2rem; font-size: 1.08rem; }
+
+  .contrast { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-2); border-radius: var(--radius); overflow: hidden; }
+  .contrast .col { padding: 1.75rem; }
+  .contrast ul { display: grid; gap: 0.9rem; margin-top: 1rem; }
+  .old { background: var(--bg-2); }
+  .old li { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(255, 93, 93, 0.6); }
+  .contrast li { display: flex; gap: 0.65rem; align-items: baseline; }
+  .contrast :global(.li-ic) { flex-shrink: 0; position: relative; top: 0.1em; }
+  .old :global(.li-ic) { color: #e0605a; }
+  .new :global(.li-ic) { color: var(--lime); }
+  .new { background: linear-gradient(160deg, rgba(143, 204, 10, 0.12), transparent 70%); border-left: 1px solid var(--line-2); }
+  .new .label { color: var(--lime); }
+
+  .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
+  .card { position: relative; display: flex; flex-direction: column; gap: 0.6rem; padding: 1.75rem; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); transition: border-color 0.2s, transform 0.2s; grid-column: span 2; min-height: 260px; }
+  .card:hover { border-color: rgba(154, 214, 42, 0.55); transform: translateY(-2px); }
+  .card-0, .card-1 { grid-column: span 3; }
+  .card-0 { background: radial-gradient(120% 120% at 100% 0%, rgba(132, 189, 0, 0.22), transparent 55%), var(--bg-2); }
+  .card-n { color: var(--muted); }
+  .card-meta { display: flex; justify-content: space-between; align-items: center; }
+  .card-ic { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; font-size: 1.2rem; color: var(--lime); background: rgba(132, 189, 0, 0.1); border: 1px solid rgba(154, 214, 42, 0.35); }
+  .card:hover .card-ic { color: var(--green-ink); background: var(--lime); }
+  .card h3 { font-size: 1.45rem; margin-top: auto; }
+  .card-tag { color: var(--lime); font-weight: 500; }
+  .card-go { color: var(--muted); margin-top: 0.5rem; }
+  .card:hover .card-go { color: var(--lime); }
+
+  .ai-sec { background: radial-gradient(60% 80% at 0% 50%, rgba(147, 0, 254, 0.16), transparent), var(--bg); }
+  .checks { display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .checks li { padding: 1.1rem 0 1.1rem 2.25rem; border-bottom: 1px solid var(--line); position: relative; }
+  .checks li::before { content: ''; position: absolute; left: 0; top: 1.35rem; width: 14px; height: 14px; border: 2px solid var(--lime); border-radius: 3px; background: linear-gradient(var(--lime), var(--lime)) center / 6px 6px no-repeat; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .steps li { background: var(--bg); padding: 2rem 1.75rem; display: grid; gap: 0.75rem; align-content: start; }
+  .step-n { color: var(--lime); font-size: 0.85rem; }
+  .step-top { display: flex; justify-content: space-between; align-items: center; }
+  .steps :global(.step-ic) { color: var(--purple); }
+  .steps li { position: relative; }
+  .steps h3 { font-size: 1.6rem; }
+
+  .stats { padding: 5rem 0; background: var(--green); color: var(--green-ink); }
+  .stats-in { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+  .stat { font-family: 'Space Grotesk Variable', sans-serif; font-weight: 600; font-size: clamp(3rem, 6vw, 5rem); line-height: 1; letter-spacing: -0.04em; }
+  .stat span { font-size: 0.5em; vertical-align: top; margin-left: 2px; }
+  .stat span { color: inherit; }
+  .stats .muted { color: rgba(11, 20, 2, 0.75); margin-top: 0.75rem; max-width: 16rem; font-weight: 500; }
+
+  .ind { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
+  .ind a { position: relative; display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); overflow: hidden; background: var(--bg-2); transition: 0.2s; }
+  .ind-img { aspect-ratio: 4 / 3; }
+  .ind-body { display: grid; gap: 0.5rem; padding: 1.25rem 1.25rem 2.5rem; }
+  .ind-ic { position: relative; z-index: 2; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -2.625rem 0 0.25rem; font-size: 1.3rem; color: var(--green-ink); background: var(--lime); box-shadow: 0 8px 20px -6px rgba(132, 189, 0, 0.6); }
+  .ind a:hover .ind-img img { transform: scale(1.05); }
+  .ind li:first-child .ind-img img { object-position: 12% 70%; }
+  .ind a:hover { border-color: var(--lime); background: var(--bg-2); }
+  .ind a > span { position: absolute; right: 1.25rem; bottom: 1.1rem; color: var(--lime); }
+
+  .proof { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+  .quote { padding: 3rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+  .quote blockquote { font-family: 'Space Grotesk Variable', sans-serif; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.2; letter-spacing: -0.02em; }
+  .quote figcaption { color: var(--muted); margin-top: 1.5rem; }
+  .award :global(.award-ic) { color: #ff8500; margin-bottom: auto; }
+  .award { padding: 2.25rem; border-radius: var(--radius); border: 1px solid rgba(255, 133, 0, 0.45); background: linear-gradient(160deg, rgba(255, 133, 0, 0.16), transparent); display: grid; align-content: end; gap: 0.5rem; }
+  .award-t { font-family: 'Space Grotesk Variable', sans-serif; font-size: 1.6rem; line-height: 1.15; font-weight: 600; }
+
+  .posts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .posts a { display: grid; gap: 1rem; padding: 1.5rem; border-top: 2px solid var(--line-2); color: var(--text); height: 100%; transition: border-color 0.2s; }
+  .posts a:hover { border-color: var(--lime); }
+  .posts h3 { font-size: 1.1rem; line-height: 1.3; }
+
+
+  /* Section divider: the button's clipped corner, cut into the top-left of each section.
+     Not on How it works, the CTA or the footer. A triangle in the previous section's color fills the corner. Colors are literal
+     because .light redefines --bg. The overrides need main > to beat Astro's scoped attributes. */
+  main > section { position: relative; }
+  main > section + section { --prev: #070a08; }
+  main > section + section:not(.cta, #how)::after { content: ''; position: absolute; top: -1px; left: 0; z-index: 2; width: var(--cut); height: calc(var(--cut) + 1px); background: var(--prev); clip-path: polygon(0 0, 100% 0, 0 100%); pointer-events: none; }
+  /* A parallel diagonal stripe off every corner cut, in the same color (from the Figma "Alt" frame). */
+  main > section + section:not(.cta, #how)::before { content: ''; position: absolute; top: 0; left: 0; z-index: 2; width: calc(var(--cut) * 1.6); height: calc(var(--cut) * 2.1); background: var(--prev); clip-path: polygon(calc(var(--cut) * 1.14) calc(var(--cut) * 0.52), calc(var(--cut) * 1.53) calc(var(--cut) * 0.52), 0 calc(var(--cut) * 2.05), 0 calc(var(--cut) * 1.66)); pointer-events: none; }
+  main > .light + section { --prev: #f4f6f2; }
+  main > .stats + section { --prev: #84bd00; }
+
+
+  /* Duotone photo treatment: every photo becomes purple-tinted monochrome so
+     mixed sources read as one brand system. */
+  .duo { position: relative; overflow: hidden; background: #172a00; margin: 0; }
+  .duo img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) sepia(1) hue-rotate(38deg) saturate(1.9) contrast(1.1) brightness(0.78); transition: transform 0.6s; }
+  /* Purple duotone for the hero photo and the live-fire band. */
+  .duo.duo-purple { background: #2a0b4d; }
+  .duo.duo-purple img { filter: grayscale(1) sepia(1) hue-rotate(228deg) saturate(2.2) contrast(1.1) brightness(0.8); }
+  .duo.duo-purple::after { background: linear-gradient(160deg, rgba(147, 0, 254, 0.35), transparent 55%), linear-gradient(0deg, rgba(7, 10, 8, 0.55), transparent 55%); }
+  /* Hero and industry photos: lighter tint so the photo reads through. */
+  .hero-photo.duo.duo-purple img, .duo.duo-purple.duo-soft img { filter: grayscale(1) sepia(0.6) hue-rotate(228deg) saturate(1.3) contrast(1.05) brightness(0.92); }
+  .hero-photo.duo.duo-purple::after, .duo.duo-purple.duo-soft::after { background: linear-gradient(160deg, rgba(147, 0, 254, 0.14), transparent 55%), linear-gradient(0deg, rgba(7, 10, 8, 0.35), transparent 55%); }
+  .duo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(132, 189, 0, 0.25), transparent 55%), linear-gradient(0deg, rgba(7, 10, 8, 0.55), transparent 55%); pointer-events: none; }
+
+  .hero-in > * { min-width: 0; }
+  .hero-vis { position: relative; }
+  .hero-photo { position: absolute; top: -48px; right: -56px; width: 70%; aspect-ratio: 4 / 3; border-radius: var(--radius); border: 1px solid var(--line-2); }
+  .hero-photo figcaption { position: absolute; z-index: 1; top: 14px; right: 14px; display: flex; align-items: center; gap: 6px; padding: 0.35rem 0.6rem; border-radius: 6px; background: rgba(7, 10, 8, 0.7); backdrop-filter: blur(6px); color: var(--text); font-size: 0.68rem; }
+  .hero-photo figcaption b { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+  .hero-card { position: relative; z-index: 1; margin: 170px 40px 0 -24px; }
+  .score-chip { position: absolute; left: 0; top: -122px; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; width: 360px; padding: 1rem 1.1rem; background: rgba(14, 18, 15, 0.92); backdrop-filter: blur(10px); border: 1px solid var(--line-2); border-radius: var(--radius); box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.7); }
+  .score-chip .num { font-size: 1.5rem; }
+
+  .floor { position: relative; min-height: 640px; display: grid; align-items: end; }
+  .floor-img { position: absolute; inset: 0; }
+  .floor-img.duo::after { background: linear-gradient(90deg, rgba(7, 10, 8, 0.92) 0%, rgba(7, 10, 8, 0.55) 45%, rgba(7, 10, 8, 0.1) 100%), linear-gradient(0deg, rgba(7, 10, 8, 0.9), transparent 45%); }
+  .floor-in { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: end; padding: 9rem 0 4.5rem; }
+  .floor-copy p:not(.eyebrow) { color: #d1d9d3; font-size: 1.12rem; margin-top: 1.25rem; max-width: 32rem; }
+  .chips { display: grid; gap: 0.75rem; justify-items: end; }
+  .chip { display: grid; gap: 0.2rem; min-width: 300px; max-width: 380px; padding: 0.85rem 1rem; border-radius: var(--radius); background: rgba(12, 16, 13, 0.8); backdrop-filter: blur(10px); border: 1px solid var(--line-2); border-left: 3px solid; font-size: 0.92rem; box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6); }
+  .chip .mono { font-size: 0.68rem; color: var(--muted); }
+  .chip.red { border-left-color: var(--red); }
+  .chip.purple { border-left-color: var(--purple-2); margin-right: 2.5rem; }
+  .chip.green { border-left-color: var(--lime); margin-right: 5rem; }
+
+  .card-vis { height: 120px; margin-bottom: 0.75rem; display: grid; align-items: center; }
+  .mini-topo { width: 100%; height: 120px; }
+  .mini-topo path { fill: none; stroke: rgba(255, 255, 255, 0.18); stroke-width: 1.5; }
+  .mini-topo .n { fill: #161c17; stroke: rgba(255, 255, 255, 0.22); }
+  .mini-topo .n.g { stroke: var(--lime); fill: rgba(154, 214, 42, 0.12); }
+  .mini-topo .n.p { stroke: var(--purple-2); fill: rgba(147, 0, 254, 0.2); }
+  .mini-topo text { fill: var(--muted); font: 600 10px 'JetBrains Mono Variable', monospace; text-anchor: middle; }
+  .mini-chain { display: flex; flex-wrap: wrap; gap: 6px; align-content: center; }
+  .mini-chain li { font: 500 0.72rem 'JetBrains Mono Variable', monospace; padding: 0.4rem 0.6rem; border-radius: 6px; border: 1px solid var(--line-2); color: var(--muted); }
+  .mini-chain li.t-done { border-color: rgba(154, 214, 42, 0.5); color: var(--lime); background: rgba(154, 214, 42, 0.08); }
+  .mini-chain li.t-live { border-color: var(--red); color: #ffd0d0; background: rgba(255, 93, 93, 0.14); animation: pulse 1.4s infinite; }
+  .mini-vs { display: grid; gap: 0.9rem; }
+  .mini-vs p { display: grid; grid-template-columns: 3.5rem 1fr 2rem; gap: 0.75rem; align-items: center; font-size: 0.82rem; color: var(--muted); }
+  .mini-vs i { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--c) var(--w), #1d241f var(--w)); }
+  .mini-vs i.h { --c: var(--lime); }
+  .mini-vs i.ai { --c: var(--purple-2); }
+  .mini-vs b { color: var(--text); text-align: right; }
+  .mini-grid { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+  .mini-grid i { aspect-ratio: 1; border-radius: 3px; background: #1d241f; }
+  .mini-grid i.on { background: rgba(154, 214, 42, 0.75); }
+  .mini-grid i.now { background: var(--purple-2); box-shadow: 0 0 10px var(--purple-2); }
+  .mini-decide { padding: 0.9rem 1rem; border-radius: var(--radius); background: #161c17; border: 1px solid var(--line-2); display: grid; gap: 0.35rem; }
+  .mini-decide .mono { font-size: 0.66rem; color: var(--muted); }
+  .mini-decide .q { font-weight: 600; }
+  .mini-decide .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mini-decide .opts span { font-size: 0.75rem; padding: 0.25rem 0.55rem; border-radius: 6px; border: 1px solid var(--line-2); color: var(--muted); }
+  .mini-decide .opts .pick { border-color: var(--lime); color: var(--lime); }
+
+  .ai-sec .checks { margin: 0 0 2rem; }
+  .trace { background: linear-gradient(180deg, #141a15, #0b0f0c); border: 1px solid var(--line-2); border-radius: var(--radius); overflow: hidden; box-shadow: 0 0 80px -30px rgba(132, 189, 0, 0.35); }
+  .trace-head { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .trace-head .mono { font-size: 0.7rem; }
+  .legend { display: flex; gap: 1rem; }
+  .legend span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .legend .h::before { background: var(--lime); }
+  .legend .ai::before { background: var(--purple-2); }
+  .trace ol { position: relative; padding: 1.25rem; display: grid; gap: 1.1rem; }
+  .trace ol::before { content: ''; position: absolute; left: calc(1.25rem + 5px); top: 1.6rem; bottom: 1.6rem; width: 1px; background: var(--line-2); }
+  .trace li { position: relative; display: grid; grid-template-columns: 12px 1fr auto; gap: 1rem; align-items: start; }
+  .trace .dot { width: 11px; height: 11px; border-radius: 50%; margin-top: 5px; background: var(--purple-2); box-shadow: 0 0 0 4px #0e120f; }
+  .trace li.human .dot { background: var(--lime); }
+  .trace li.warn .dot { background: var(--amber); }
+  .trace .tr-step { font-weight: 600; }
+  .trace li.human .tr-step { color: var(--lime); }
+  .trace .tr-detail { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .trace .tm { font-size: 0.7rem; color: var(--muted); }
+  .trace-foot { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .trace-foot > div { padding: 1rem 1.25rem; }
+  .trace-foot > div + div { border-left: 1px solid var(--line); }
+  .trace-foot .mono { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .trace-foot .v { font-family: 'Space Grotesk Variable', sans-serif; font-weight: 600; font-size: 1.6rem; line-height: 1.2; }
+  .trace-foot .v.ai { color: var(--purple-t); }
+  .trace-foot .v.h, .trace-foot .v.ok { color: var(--lime); }
+  .trace-foot .v.ok { font-size: 1.15rem; padding-top: 0.35rem; }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .hero-in, .split, .proof, .floor-in { grid-template-columns: 1fr; gap: 3rem; }
+    .hero-photo { position: relative; top: 0; right: 0; width: 100%; aspect-ratio: 16 / 9; }
+    .hero-card { margin: -80px 16px 0; }
+    .score-chip { left: 16px; top: -40px; }
+    .chips { justify-items: start; }
+    .chip.purple, .chip.green { margin: 0; }
+    .bento { grid-template-columns: 1fr 1fr; }
+    .card, .card-0, .card-1 { grid-column: span 1; }
+    .card-0 { grid-column: 1 / -1; }
+    .steps, .stats-in, .posts { grid-template-columns: 1fr 1fr; }
+    .ind { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .hero { padding: 3.5rem 0 4rem; }
+    .sec { padding: 4.5rem 0; }
+    .console-body { grid-template-columns: 1fr; }
+    .feed li { grid-template-columns: 1fr auto; }
+    .feed .t { display: none; }
+    .feed .id { grid-column: 1 / -1; }
+    .hero-card { margin: -40px 0 0; }
+    .score-chip { position: static; width: auto; grid-template-columns: 1fr 1fr; margin-top: 0.75rem; }
+    .floor-in { padding: 6rem 0 3rem; }
+    .chip { min-width: 0; }
+    .trace-foot { grid-template-columns: 1fr 1fr; }
+    .trace-foot > div:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+    .contrast, .bento, .steps, .posts, .ind { grid-template-columns: 1fr; }
+    .contrast .new { border-left: 0; border-top: 1px solid var(--line-2); }
+    .stats-in { grid-template-columns: 1fr 1fr; gap: 2.5rem 1rem; }
+    .quote { padding: 2rem; }
+    .sec-head.row { flex-direction: column; align-items: start; }
+  }
+</style>

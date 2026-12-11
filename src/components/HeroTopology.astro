@@ -141,7 +141,7 @@ const iconBox = (name: IconName, cx: number, cy: number, size: number) => {
     --t-green: #9ad62a;
     background: linear-gradient(180deg, #141a15, #0b0f0c);
     border: 1px solid var(--t-line);
-    border-radius: var(--radius, 10px);
+    border-radius: var(--radius, 14px); /* v2 sets --radius: 10px; the original A keeps 14px */
     box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(132, 189, 0, 0.18), 0 0 80px -20px rgba(132, 189, 0, 0.35);
     overflow: hidden;
     color: var(--t-text);
