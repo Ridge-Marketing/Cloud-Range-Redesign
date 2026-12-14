@@ -1,0 +1,14 @@
+---
+import NewsIndex from '../../../../../components/a/NewsIndex.astro';
+import { posts, categories, viewPaths, NEWS_BASE } from '../../../../../data/news';
+
+export function getStaticPaths() {
+  return categories.map((c) => {
+    const set  = posts.filter((p) => p.categories?.some((x) => x.slug === c.slug));
+    const view = viewPaths(set, { base: `${NEWS_BASE}/category/${c.slug}`, category: c.slug, label: c.title })[0];
+    return { params: { category: c.slug }, props: { view } };
+  });
+}
+const { view } = Astro.props;
+---
+<NewsIndex view={view} />

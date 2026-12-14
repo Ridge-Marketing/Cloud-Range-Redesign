@@ -1,8 +1,7 @@
 ---
-// Concept A pre-footer call to action: headline, one line of copy, demo + phone buttons, green glow.
+// Concept A pre-footer call to action: headline, one line of copy, demo button, green glow.
+// No phone button (the number stays in the footer only).
 // `compact` is the trimmer version used on blog posts.
-import { contact } from '../../data/site';
-
 interface Props {
   id?:       string;
   demoHref?: string;
@@ -17,7 +16,6 @@ const { id, demoHref = '#', compact = false } = Astro.props;
     <p class="muted">See a live-fire exercise in your own environment. 30 minutes, no slides.</p>
     <div class="cta-btns">
       <a href={demoHref} class="btn btn-brand btn-lg">Request a demo</a>
-      <a href={`tel:${contact.phone.replaceAll('.', '')}`} class="btn btn-ghost btn-lg">{contact.phone}</a>
     </div>
   </div>
 </section>

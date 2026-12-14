@@ -2,6 +2,23 @@
 
 Homepage design concepts for cloudrangecyber.com, built by Ridge Marketing in Astro 5 as part of a CMS exploration (Astro + Sanity is the candidate stack). These are review mockups, not the production site.
 
+## Project repos (run all three from this session)
+
+This repo is the home base. Sessions start here and reach the other two repos by absolute path.
+
+| Repo | Path | What it is | Local URL |
+| --- | --- | --- | --- |
+| Redesign mockups (this one) | `/Users/user/Documents/GitHub/Cloud Range Redesign` | Astro 5 concept pages for client review | `npm run dev` → http://localhost:4321 |
+| Sanity Studio (CMS) | `/Users/user/Documents/GitHub/Cloud-Range-Sanity` | Schemas, Studio layout, migration scripts | The user runs `sanity dev` → http://localhost:3333; hosted at https://cloudrange.sanity.studio/ |
+| Production site | `/Users/user/Documents/GitHub/cloud-range-astro` | The real cloudrangecyber.com build, reading from Sanity | `npm run dev -- --port 4322` → http://localhost:4322 |
+
+- **Paths:** shell `cd` doesn't persist between commands, so start each command with `cd <repo path> &&`. Quote the redesign path, because it has spaces. macOS paths aren't case-sensitive (`cloud-range-sanity` = `Cloud-Range-Sanity`).
+- **Git:** each repo has its own git history. The user commits all three through GitHub Desktop, so don't commit or push unless asked. Open a new repo there with `open -a "GitHub Desktop" <path>`.
+- **Sanity Studio:** never start a second `sanity dev` while the user's Studio runs on 3333. A failed second start still re-optimizes `node_modules/.sanity/vite` and breaks the running Studio with "Failed to fetch dynamically imported module". The user then has to restart it, or `rm -rf node_modules/.sanity/vite` first. Check port 3333 with `lsof -ti tcp:3333 -sTCP:LISTEN`. To check Studio changes, run `npx sanity build --yes` instead.
+- **Studio deploys:** `npx sanity schemas deploy` updates the API schema (MCP tools need it). `npx sanity deploy --yes` updates the hosted Studio; its `appId` is in `sanity.cli.ts`.
+- **Sanity content:** read with `npx sanity documents query --api-version 2026-12-01 '<GROQ>'`, run from the Sanity repo. Validate with `npx sanity documents validate --yes`. Write bulk changes with a script, not MCP calls.
+- **Big jobs:** the user prefers that large mechanical work (imports, ports, bulk checks) goes to a background subagent with a detailed brief, on the `sonnet` model, to save tokens. Review its output yourself before reporting: look at the screenshots and spot-check the data.
+
 ## Commands
 
 ```sh
@@ -12,12 +29,16 @@ npm run preview  # serve dist/
 
 ## Layout
 
-- `src/pages/index.astro`: review hub (white, three concept cards only).
-- `src/pages/concept-a.astro` (**In brand**), `concept-b.astro` (**Serif**), `concept-c.astro` (**The "out there" design**). Each page is self-contained: markup plus a page-scoped `<style>` block with its own color tokens on the root class (`.a`, `.b`, `.c`).
+- `src/pages/index.astro`: review hub (white, one card per concept: A, A v2, B, C).
+- `src/pages/concept-a.astro` (**In brand**, the original A, kept as it was before v2), `concept-b.astro` (**Serif**), `concept-c.astro` (**The "out there" design**). Each page is self-contained: markup plus a page-scoped `<style>` block with its own color tokens on the root class (`.a`, `.b`, `.c`).
+- `src/pages/concept-a-v2.astro` (**A v2**, where Concept A work continues) and its blog template `src/pages/concept-a-v2/news/[slug].astro`. Unlike the other concepts, v2 shares chrome and tokens: header, footer and CTA from `src/components/a/`, plus tokens, buttons and base rules in `src/styles/concept-a.css` (see A v2 under Concept direction and Gotchas). Change A v2, not A, unless the user asks for the original.
+- A v2 blog index: `src/components/a/NewsIndex.astro` (one layout for every listing) with routes `src/pages/concept-a-v2/news/index.astro`, `news/page/[page].astro`, `news/category/[category]/{index,page/[page]}.astro` and `news/year/[year]/{index,page/[page]}.astro` (all paginated, 12 per page; the newest post of each set is the page-1 callout and is left out of the grid). Data: `src/data/news-index.json`, a snapshot of the 176 Sanity posts from `node scripts/snapshot-news.mjs` (no token; rerun to refresh), loaded by `src/data/news.ts`. Every card links to the one sample post page.
 - `src/data/site.ts`: shared content (nav, products, stats, industries, posts). This mirrors the future CMS content model, so concepts change presentation, not copy. When one concept needs different wording, override it locally in that page (see `productTitles` in concept C) instead of editing shared data.
-- `src/components/`: `Logo.astro` (official logo PNGs in `public/brand/`), `Icon.astro`, `HeroTopology.astro` (concept A hero: the client's HN-Blue range topology from their "Hero Graphic" SVG, rebuilt in the console UI style), `ConceptBar.astro` (review-only switcher; hidden on the hub).
-- `public/logos/`: customer logo PNGs sliced from the live site's logo strips. Concepts A and C render them in grayscale with per-logo heights (`customerLogos` arrays); concept B still uses text names.
-- `src/assets/photos/`: public-domain civilian placeholders, credited in `CREDITS.md`. Used by concept A through `astro:assets` `<Image>`.
+- `src/components/`: `Logo.astro` (official logo PNGs in `public/brand/`), `Icon.astro`, `HeroTopology.astro` (concept A hero: the client's HN-Blue range topology from their "Hero Graphic" SVG, rebuilt in the console UI style), `ConceptBar.astro` (review-only switcher; hidden on the hub; has an "A-Blog" link to the A v2 blog index, which is marked on every blog page instead of A v2).
+- `src/components/a/`: A v2 only. `Header.astro` (nav, menus, mobile `<details>`; `demoHref` prop), `Footer.astro`, `Cta.astro` (pre-footer CTA; `compact` prop for the blog, `demoHref`, `id`).
+- `public/logos/`: customer logo PNGs sliced from the live site's logo strips. `public/logos/customers/` has the A v2 set, extracted from the client's PDF. `white/` and `color/` were the old dark A v2 marquee (made by `scripts/make-dark-logos.mjs`), no longer used. Concepts A and C render them in grayscale with per-logo heights (`customerLogos` arrays); concept B still uses text names.
+- `src/assets/photos/`: public-domain civilian placeholders, credited in `CREDITS.md`. Used by concepts A and A v2 through `astro:assets` `<Image>`.
+- `src/content/posts/*.md` + `src/content.config.ts`: `posts` collection for the A v2 blog (title, description, date, author, categories, `image()` + `imageAlt`). Post images live in `src/assets/posts/`. The sample post is copied from the live site's "5 Priorities for Securing Critical Infrastructure". Adding a collection needs a dev server restart.
 
 ## Concept direction (client feedback so far)
 
@@ -27,13 +48,30 @@ npm run preview  # serve dist/
   - Purple `#9300FE`: hero "Request a demo" (nav stays green), "How it works" step icons, AI elements (agent score bar, decision trace).
   - Photos use a purple duotone: light tint on the hero and industry photos (`duo-soft`), stronger on the live-fire band. No green-tinted photos.
   - Customer strip is white with grayscale real logos. Orange means warnings/contained.
+- **A v2:** everything in A, plus:
+  - Hero: "Don’t Assume You’re Ready for an Attack." (Inter 500) then "PROVE IT." in Saira Stencil One with a `#a2f900 → #5adb78` gradient, `clamp(3.5rem, 5.75vw, 5.125rem)` (82px max, in rems). No pill badge or proof list.
+  - Logo strip is a white band under the hero (its own section, so the floor's corner cut uses `--prev: #fff`): a Tailwind marquee of the ~50 logos from the client's "2026 Customer Logos" PDF (`public/logos/customers/`), grayscale and faded at the sides, with a center spotlight (a masked color copy of the strip) that turns each logo to color as it passes. The old dark white-to-color marquee (`public/logos/white/`, `color/`) is retired.
+  - CTAs have only the demo button; the phone number appears in the footer only.
+  - Section corner cuts get a diagonal stripe (`main > section + section:not(.cta, #how)::before`), matching the Figma Alt frame.
+  - Buttons use concept C's clipped-corner look in sentence case; eyebrows have no "//".
+  - Every card, panel and photo uses `--radius: 10px`; small pills/meters/dots keep their own radii.
+  - Blog post: dark header (title, breadcrumb, byline, green glow top right, purple glow bottom right below it (moved off the bottom left for the corner cut; trying right before top), grid lines; padding uses 5vw), feature image overlapping into an off-white body, 1100px content width (nav and footer stay 1240px). Body 18px Inter, headings Space Grotesk, dark gray text, purple links (`#7a1fd6`), no shadows on light cards. Sticky sidebar: dark "The Cyber Readiness Platform" card (purple glow top right, "About Cloud Range" label in brand green, Get a demo) and a white "OT Cyber Readiness Assessment" card. Light/Dark reading toggle sits on the byline row, right-aligned; CSS-only (`article:has(.mode-toggle input:checked)`), not remembered between visits. Compact pre-footer CTA.
+  - Stats band (green): centered "Quantifiable Impact" heading and one-line subtext above four centered stats. The numbers count up from 0 when the band scrolls into view (the one JavaScript exception; see Conventions).
+  - Blog index (`NewsIndex.astro`):
+    - **Hero:** short, `#000`, centered, no breadcrumbs or subtext. The article's green glow and line grid sit in the top right corner only. Title "Insights from the RANGE.": "RANGE." is in Saira Stencil with the hero's green gradient, like "PROVE IT."; the line uses the homepage hero lead-in's size and weight. Category and year pages use their own name as the heading. The tab title is "Cloud Range Blog".
+    - **Rejected hero ideas:** rings/dots, a centered grid, a perspective floor, lit cells, a topology path, a stencil watermark and a flat hero with no glow.
+    - **Layout:** 1100px width. The newest post is a borderless callout card (image 58%) overlapping into the off-white body, with a byline at 0.8rem and a purple "Read article →" text link (Font Awesome `arrow-right`, slides on hover) instead of a button. Cards match the homepage industry cards: a full-width 16:9 image on top (only the top corners rounded), padded text below. 3/2/1-column grid, compact CTA.
+    - **Controls:** the Category/Year `<details>` dropdowns (single facet, not combined) are black `#0e120f` pills with white text. Pagination is plain text, not pills; the current page is bold with a short green bar under it.
+    - **Hover:** no green hover on cards or the callout (the user wants to rethink hover states); controls only darken.
+    - **Light/Dark toggle:** at the end of the filter bar, the same CSS-only toggle as the post (`.news-body:has(.mode-toggle input:checked)`), using the article's dark palette.
+  - Dark-to-light angle on both blog pages: a `--cut` corner plus stripe on `.post-body` (`#070a08`) and `.news-body` (`#000`, matching its hero), at z-index 0, under the overlapping image/callout (z-index 1). Both bodies need `display: flow-root`, or the negative margin collapses and drags the body over the header.
 - **B:** cool off-white (not beige), DM Serif Display for headings, Poppins for UI, muted purple `#7A45D6` and bright green `#8FE31A`. The first hero line stays sans.
 - **C:** brand colors, green-led: brand green `#84BD00` leads (headline, stats, buttons, CTA band); purple `#9300FE` is secondary (hero "Request a demo", AI band, ticker, defenders; `#B77BFF` for purple text on dark); pure white `#FFF` text on ink, and the quote/award/logo section is pure white (no bone/off-white). Stencil font only on "PROVEN." and the CTA and product numbers; everything else is Inter extra-bold. Keep the transparent outline stroke on "NOT ASSUMED." exactly as is, including its inner contour lines.
 - Brand colors from the live site: purple `#9300FE`, green `#84BD00` (logo green `#79B92F`), orange `#FF8500`.
 
 ## Conventions
 
-- Zero client JavaScript. Menus use `:hover`/`:focus-within` and `<details>`; motion is CSS-only and respects `prefers-reduced-motion`.
+- Zero client JavaScript, with one approved exception: the A v2 stats band counts its numbers up from 0 with an IntersectionObserver (inline `<script>` in `concept-a-v2.astro`; the final numbers stay in the HTML, and it does nothing under reduced motion). Menus use `:hover`/`:focus-within` and `<details>`; other motion is CSS-only and respects `prefers-reduced-motion`.
 - Vertically align `=` / `:` in consecutive declarations and object literals (see `src/data/site.ts`).
 - Must work at 390px width with no horizontal scroll.
 
@@ -45,6 +83,94 @@ Font Awesome Pro 6.7.2 **Sharp Regular**, inlined as SVG paths in `src/data/icon
 - The token lives only in `.env.local` (gitignored) and needs the "Pro icons and metadata" scope. Never commit it; check `git diff --cached` before committing.
 - Astro scopes styles per component, so styling an `<Icon class="x">` from a page needs `:global(.x)` (e.g. `.steps :global(.step-ic)`).
 - Some icons have multiple paths (`d` is an array); `Icon.astro` and `HeroTopology.astro` handle both.
+
+## Figma
+
+File `t0VBMJKdS92UIFRkrOHmx7` ("Cloud Range • Claude Import"). Frames: "Concept A — Desktop" (2:2), "Concept A — Mobile 390" (4:2), "Concept A — Desktop — Alt" (18:2, the user's own edits; source of the v2 hero and stripes), "Concept C — Desktop" (26:2), "Concept A — Blog Post — Desktop" (40:2, A v2 blog), plus a button component (15:2).
+
+- Captures come from `generate_figma_design`: add `<script is:inline src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>` to the page temporarily, open the capture URL, then remove the script (check it's gone before committing).
+- After capture, fix the usual artifacts: swap variable fonts to the installed statics (Inter, Space Grotesk Semi Bold → Bold, JetBrains Mono), hide the concept switcher, delete the dev toolbar, rebuild grid lines and clipped button corners as vectors, and re-balance wrapped headlines.
+
+## Sanity Studio (separate repo)
+
+The CMS for the finished site lives in `/Users/user/Documents/GitHub/Cloud-Range-Sanity`, not here. Build it up slowly, one schema at a time.
+
+- **Setup:** Sanity Studio v7 (Node 22.21+, React 19.3), TypeScript, created with `sanity init` (clean template). Project `esnz79za`, dataset `production` (public read, so the frontend needs no token). These are hardcoded in `sanity.config.ts` and `sanity.cli.ts`. Auto-updates are on.
+- **Code style:** follow its Prettier config (no bracket spacing, single quotes, no semicolons), plus the aligned `:` columns from the user's global rule.
+- **Schema files:** `schemaTypes/` (`documents/`, `objects/`, kebab-case files, named exports, registered in `schemaTypes/index.ts`).
+  - Use `defineType`/`defineField`/`defineArrayMember`.
+  - Give each type an icon imported from its own `@sanity/icons/<Name>` subpath; v5 has no root exports. Check a name exists with `grep '"./<Name>"' node_modules/@sanity/icons/package.json`.
+  - `structureTool` comes from `sanity/structure`; v7 removed `sanity/desk`.
+- **Current schema:**
+  - `newsItem`, with Content / Details / SEO tabs:
+    - **Content:** title, `slug` (required), featuredImage (alt required), intro, `keyFeatures`, and a body with `bodyImage` (alt, caption, optional `href`) and `videoEmbed`.
+    - **Details:** `publishedAt` (required), excerpt, `author` and `categories` references, and a read-only `legacy` block (old URL and Squarespace ID).
+    - **SEO:** a `seo` object with meta title and description, preview image (`ogImage`), Open Graph title and description, `noIndex` and canonical URL. The length limits are warnings only.
+  - `category` (title, slug, description, `legacy`) and `author` (name, slug, image).
+- **After a schema change:** run `npx sanity schema validate`, then `npx sanity schemas deploy`, then `npx sanity deploy --yes`.
+- **Studio sidebar** (`structure/index.ts`, the user chose this layout): one entry per site section, each holding its own lists.
+  - News contains All posts (newest first by `publishedAt`), Posts by status (never published / published with changes / published), Posts by year (2020 to the current year) and Posts by category.
+  - News settings holds Categories and Authors. Both are hidden from the global Create menu through `document.newDocumentOptions`, but can still be created inside News settings.
+  - Future sections: Homepage, Pages, Webinars, Resources, Videos, then Site settings below a divider.
+- **Dates:**
+  - **List previews:** `MM-DD-YYYY` in America/New_York (`formatDate` in `news-item.ts`).
+  - **Published field:** `options: {dateFormat: 'MM-DD-YYYY', timeFormat: 'h:mm A'}`. These are Moment.js tokens; date-fns tokens (`MM-dd-yyyy`) rendered as "12-Tu-yyyy".
+- **Access:** the Sanity CLI and the Sanity MCP server use different accounts under the same email (dev@ridgemarketing.com). The MCP connection only reaches the project after it's authorized for the project's organization (the user re-authorized it with `/mcp`). A "scope check failed" error means it needs re-authorizing, not a role change. The CLI login token in `~/.config/sanity/config.json` is used by the import scripts; never print or commit it.
+
+### Squarespace → Sanity migration (posts done)
+
+- **Inputs:**
+  - The client's keep-retire Google Sheet, `1POYNUOD97bwGZrVEspKWXEf20p0RN6GU4uaECMDzjls`. It has 4 tabs: "Pages: keep-retire" (499 rows: call, URL path, type, 12-month traffic, why), "Thank-you pages", "Files to rehost" and "Hours".
+  - The Squarespace WordPress export, `~/Downloads/Squarespace-Wordpress-Export-12-10-2026.xml` (271 posts, 269 pages, 270 attachments).
+  - The live `<url>?format=json` for SEO data (`seoData`), author and publish date. The export doesn't include these, or the video collection.
+- **Rules (from the user):**
+  - RETIRE rows aren't migrated.
+  - ASK CAROL rows go in as drafts. All 8 are pages, so no post is a draft.
+  - Everything else is published, with slugs matching the live URLs.
+  - Redirects go in `cloud-range-astro` later; not started.
+- **Done:**
+  - 176 posts (KEEP and KEEP (refresh later)) published as `newsItem-<squarespaceId>`, plus 22 `category-<nicename>` and 4 `author-<slug>` documents.
+  - 452 of 453 images uploaded as Sanity assets.
+  - Validation: 0 errors. There are 193 length warnings from the live SEO copy.
+- **Conversion choices:**
+  - The header image becomes `featuredImage`, and the duplicate H1 is dropped.
+  - Up to 3 opening paragraphs become `intro`. A paragraph ending in ":" stays with its list.
+  - "Key Takeaways" lists become `keyFeatures`.
+  - Squarespace `seoImage` becomes `seo.ogImage`, and the excerpt becomes `excerpt`.
+- **Skipped:** 92 retired posts, 3 Squarespace drafts that aren't in the sheet, and 5 FAQ rows typed "post" in the sheet (they are section pages; they're in the CSV). I deleted the first hand-imported test post (`Qs4aCSvhwArUz9DKS2qWzq`) and replaced it with its `newsItem-*` version.
+- **Known content gaps:**
+  - 91 body images had no alt text, so they got the post title.
+  - FIG 3 in "supporting-a-layered-approach…" is a 404 on Squarespace.
+  - 8 posts use `#anchor` links but headings have no ids yet.
+  - Some links start with a space inside the link.
+  - One slug contains a slash (`it/ot-convergence-and-cybersecurity-implications-cloud-range-cyber-range`).
+- **Category URLs (open decision):** the live URLs are `/news/category/Cloud+Range+News`, while Sanity slugs are `cloud-range-news` (old URL in `legacy.url`). The user leaned toward making the slugs match the `+` format. Before changing the 22 slugs and the slug generator, confirm the host treats `+` in a path literally (S3/CloudFront decodes it as a space). The alternative is clean slugs plus 22 redirects.
+- **Scripts:** `Cloud-Range-Sanity/migration/` has `README.md` (rerun steps) and `scripts/parse-wxr.py` (export → items.json). `scripts/transform.mjs` does a dry run (HTML → Portable Text) and writes `report.json`. `scripts/load.mjs` uploads images (cached in `assets.json`) and runs `createOrReplace`. Rerunning overwrites Studio edits, so only rerun before editors start. Keep raw data outside the repo; the last run's data is in the session scratchpad and may be gone.
+- **Leftover pages:** `Cloud-Range-Sanity/migration/pages-remaining.csv` has 306 rows, one per non-post, non-retired URL. Its columns:
+  - call, URL path, type;
+  - Sanity status (published / draft / generated / redirect / build new / needs a call);
+  - proposed schema, source (export page / live site only / generated route) and Squarespace title;
+  - files to rehost (from the sheet's tab), views, search clicks and linking domains;
+  - notes and migration status.
+
+  Counts: 22 Done (category listings), 169 To do and 115 Needs decision. The decisions are 107 export pages and 3 drafts that aren't in the sheet, plus 5 category/tag listings used only by retired posts. The 27 videos and 12 video listings aren't in the export (pull from `?format=json`; some mp4s need rehosting).
+
+## Production site (`cloud-range-astro`)
+
+`/Users/user/Documents/GitHub/cloud-range-astro` is the real site, built a bit at a time so the user can review each part. It has its own `CLAUDE.md` and README. The design is ported 1:1 from this repo's A v2 pages.
+
+- **Stack:** Astro 7.5, TypeScript strict, static output, Tailwind 4.3 (Preflight on). Content comes from `@sanity/client` (CDN, no token), `@sanity/image-url` and `astro-portabletext`.
+- **Built so far:** `src/pages/news/[...slug].astro`, the A v2 blog post for every published `newsItem` (176 pages). It's a rest param because of the slash slug.
+  - **Data:** one GROQ query in `src/lib/news.ts`.
+  - **Body rendering:** Portable Text components in `src/components/portable-text/`.
+  - **`<head>`:** `Base.astro` sets the title, description, canonical, Open Graph/Twitter tags and noindex from `seo`.
+  - **Embeds:** YouTube uses `youtube-nocookie`; SoundCloud uses its player.
+- **Styling rule (user request):** `src/styles/global.css` uses `@apply` with real Tailwind values.
+  - Off-scale values are named `@theme` tokens: `text-display`, `text-post-h2`, `leading-heading`, `leading-copy`, `max-w-copy`, and the `max-wide:` breakpoint (1080px).
+  - Plain CSS stays only for layered gradients, `clip-path`, `min()` widths, the light/dark custom properties and `lower-alpha` lists.
+  - Markup uses utilities, with `max-wide:` and `max-sm:` for the breakpoints.
+- **Not built yet:** the `/news` listing, category pages, every other page type, redirects and real nav/footer links (most are `#`; demo buttons go to `/get-a-demo`).
+- **Verify against the concept page:** compare with http://localhost:4321/concept-a-v2/news/critical-infrastructure-cybersecurity-priorities at 1440, side by side, cropped with `sharp` (installed in this repo).
 
 ## CMS exploration deliverables (outside this repo)
 
@@ -65,4 +191,13 @@ Decisions and facts behind the doc:
 - Generic selectors like `.ind span { position: absolute }` also catch icon wrappers. Scope them (`.ind a > span`) or use a `div` wrapper.
 - Duotone photos use a CSS `filter` chain on the `img` (`grayscale → sepia → hue-rotate`). `mix-blend-mode` rendered blank inside the industry cards.
 - Duotone variants (`.duo.duo-purple`, `.duo-soft`, `.floor-img.duo::after`) rely on compound selectors to beat the base `.duo` rules; keep that specificity when adding variants.
+- A v2 global CSS (`src/styles/concept-a.css`, imported only by A v2 pages) wraps every shared rule in `:where(.a)` so page and component styles always win. Without it, `.mono` etc. leaked into `HeroTopology` and shifted the page.
+- Tailwind v4 (`@tailwindcss/vite`) is for A v2 only: `src/styles/tailwind-a.css` has no Preflight and scans only `@source '../pages/concept-a-v2.astro'`. Move or rename that page and its utilities silently stop generating (the logo marquee collapses). Add any new file that uses Tailwind classes as another `@source`.
+- `HeroTopology` corners use `var(--radius, 14px)`: A v2 sets 10px, the original A has no `--radius` and keeps 14px. Shared components must not change the original A's look.
+- Same-specificity rules later in a page win: an override like the green sidebar label needs an extra class (`.side-dark .side-k.side-k-case`).
+- The dev server often keeps serving stale styles after edits (and after new routes or collections). It happened repeatedly with `NewsIndex.astro`: the user saw the dark toggle and the stencil font "not working". If a screenshot or the user disagrees with the code, check `dist/` after `npm run build`, then restart `npm run dev`.
+- To test clicks or scripts (toggles, the count-up), drive headless Chrome over the DevTools protocol: launch with `--remote-debugging-port`, then use Node's built-in `WebSocket` with `Runtime.evaluate` and `Input.dispatchMouseEvent`. Puppeteer isn't installed. Plain `--screenshot` can't click, and it can capture before web fonts load.
+- Headless screenshots of long pages need `--virtual-time-budget` of about 12000+ or lazy photos render blank; check that before treating a diff as real.
 - Verify visual changes by building and taking screenshots at 1440px and 390px before reporting them as done.
+- Headless Chrome won't render narrower than 500px: a `--window-size=390,…` screenshot is really 500 wide. Check 390 with a 390px `<iframe>` (read `scrollWidth`), or say it wasn't checked.
+- Sanity's date and time inputs take Moment.js format tokens (`MM-DD-YYYY`, `h:mm A`), not date-fns ones.

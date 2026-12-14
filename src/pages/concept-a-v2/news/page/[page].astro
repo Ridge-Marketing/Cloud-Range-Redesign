@@ -1,0 +1,10 @@
+---
+import NewsIndex from '../../../../components/a/NewsIndex.astro';
+import { posts, viewPaths, NEWS_BASE } from '../../../../data/news';
+
+export function getStaticPaths() {
+  return viewPaths(posts, { base: NEWS_BASE }).slice(1).map((view) => ({ params: { page: String(view.n) }, props: { view } }));
+}
+const { view } = Astro.props;
+---
+<NewsIndex view={view} />

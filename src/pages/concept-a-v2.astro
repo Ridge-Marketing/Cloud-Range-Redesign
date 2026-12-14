@@ -54,18 +54,62 @@ const industryIcons: Record<string, IconName> = {
 const assumed   = ['Training completed', 'Tools deployed', 'AI tested in isolation', 'Annual tabletop'];
 const validated = ['Performance under live attack', 'Detection proven in your stack', 'Agents scored on real decisions', 'Continuous, measured improvement'];
 
-// Real customer logos (sliced from the live site's logo strips), shown in
-// grayscale. Heights are tuned per logo so they read at the same visual weight.
+// Customer logos from the client's "2026 Customer Logos" PDF (plus AWS and BlueCross BlueShield
+// from the live site), shown in grayscale. Heights are set per logo from its shape so wide
+// wordmarks and square seals read at about the same visual weight.
 const customerLogos = [
-  { file: 'ibm',                  name: 'IBM',                  h: 28 },
-  { file: 'aws',                  name: 'AWS',                  h: 34 },
-  { file: 'hca-healthcare',       name: 'HCA Healthcare',       h: 34 },
-  { file: 'anthropic',            name: 'Anthropic',            h: 16 },
-  { file: 'bain',                 name: 'Bain & Company',       h: 32 },
-  { file: 'ey',                   name: 'EY',                   h: 38 },
-  { file: 'travelers',            name: 'Travelers',            h: 28 },
-  { file: 'bluecross-blueshield', name: 'BlueCross BlueShield', h: 32 },
-  { file: 'caci',                 name: 'CACI',                 h: 28 },
+  { file: 'anthropic',                   name: 'Anthropic',                                          h: 20 },
+  { file: 'ibm',                         name: 'IBM',                                                h: 38 },
+  { file: 'aws',                         name: 'AWS',                                                h: 47 },
+  { file: 'texas-dfps',                  name: 'Texas Department of Family and Protective Services', h: 26 },
+  { file: 'booz-allen-hamilton',         name: 'Booz Allen Hamilton',                                h: 20 },
+  { file: 'ey',                          name: 'EY',                                                 h: 54 },
+  { file: 'nextera-energy',              name: 'NextEra Energy',                                     h: 40 },
+  { file: 'racetrac',                    name: 'RaceTrac',                                           h: 29 },
+  { file: 'xerox',                       name: 'Xerox',                                              h: 28 },
+  { file: 'lexmark',                     name: 'Lexmark',                                            h: 28 },
+  { file: 'bluecross-blueshield',        name: 'BlueCross BlueShield',                               h: 27 },
+  { file: 'heb',                         name: 'H-E-B',                                              h: 35 },
+  { file: 'levis',                       name: "Levi's",                                             h: 42 },
+  { file: 'us-coast-guard',              name: 'U.S. Coast Guard',                                   h: 54 },
+  { file: 'texas-dept-criminal-justice', name: 'Texas Department of Criminal Justice',               h: 54 },
+  { file: 'caci',                        name: 'CACI',                                               h: 36 },
+  { file: 'travelers',                   name: 'Travelers',                                          h: 27 },
+  { file: 'florida-blue',                name: 'Florida Blue',                                       h: 21 },
+  { file: 'allan-gray',                  name: 'Allan Gray',                                         h: 27 },
+  { file: 'hss',                         name: 'HSS',                                                h: 54 },
+  { file: 'unlv',                        name: 'UNLV',                                               h: 33 },
+  { file: 'hpe',                         name: 'HPE',                                                h: 41 },
+  { file: 'purdue',                      name: 'Purdue University',                                  h: 26 },
+  { file: 'hca-healthcare',              name: 'HCA Healthcare',                                     h: 40 },
+  { file: 'fpl',                         name: 'FPL',                                                h: 54 },
+  { file: 'tampa-general-hospital',      name: 'Tampa General Hospital',                             h: 33 },
+  { file: 'vt-industries',               name: 'VT Industries',                                      h: 54 },
+  { file: 'full-sail-university',        name: 'Full Sail University',                               h: 21 },
+  { file: 'marshall',                    name: 'Marshall University',                                h: 49 },
+  { file: 'arizona-state',               name: 'Arizona State University',                           h: 53 },
+  { file: 'rwjbarnabas-health',          name: 'RWJBarnabas Health',                                 h: 28 },
+  { file: 'iso-new-england',             name: 'ISO New England',                                    h: 41 },
+  { file: 'cha',                         name: 'Cambridge Health Alliance',                          h: 23 },
+  { file: 'cyber-strong-nebraska',       name: 'Cyber Strong Nebraska',                              h: 23 },
+  { file: 'foothill-de-anza',            name: 'Foothill-De Anza Community College District',        h: 51 },
+  { file: 'bain',                        name: 'Bain & Company',                                     h: 21 },
+  { file: 'collin-college',              name: 'Collin College',                                     h: 29 },
+  { file: 'city-colleges-chicago',       name: 'City Colleges of Chicago',                           h: 24 },
+  { file: 'msti',                        name: 'MSTI',                                               h: 38 },
+  { file: 'hartford-healthcare',         name: 'Hartford HealthCare',                                h: 20 },
+  { file: 'tctc',                        name: 'Tri-County Technical College',                       h: 54 },
+  { file: 'suny-broome',                 name: 'SUNY Broome',                                        h: 20 },
+  { file: 'florida-dcf',                 name: 'Florida Department of Children and Families',        h: 27 },
+  { file: 'molina-healthcare',           name: 'Molina Healthcare',                                  h: 33 },
+  { file: 'premise-health',              name: 'Premise Health',                                     h: 38 },
+  { file: 'metropolitan-state-denver',   name: 'Metropolitan State University of Denver',            h: 27 },
+  { file: 'mec',                         name: 'MEC',                                                h: 54 },
+  { file: 'lumentum',                    name: 'Lumentum',                                           h: 27 },
+  { file: 'devry',                       name: 'DeVry University',                                   h: 20 },
+  { file: 'southeast-missouri-state',    name: 'Southeast Missouri State University',                h: 38 },
+  { file: 'jacksonville-university',     name: 'Jacksonville University',                            h: 29 },
+  { file: 'middle-tennessee-state',      name: 'Middle Tennessee State University',                  h: 26 },
 ];
 
 const trace = [
@@ -136,37 +180,39 @@ const scores = [
           </div>
         </div>
 
-        <!-- LOGOS (inside the hero so its background bleeds through) -->
-        <div class="logos" role="region" aria-label="Customers">
-          <div class="wrap">
-            <p class="mono center muted">The world's most advanced SOCs depend on Cloud Range</p>
-            <!-- Marquee: each list is rendered twice and slides -50%, so the loop is seamless.
-                 Two layers scroll in sync: white logos masked to the edges, color logos masked to the
-                 center, so each logo crossfades to color as it passes the middle. Pauses on hover;
-                 static, white and wrapped under reduced motion. -->
-            <div class="logo-marquee group relative mt-7">
-              <div class="logo-fade-white overflow-hidden">
-                <ul class="flex w-max animate-marquee items-center group-hover:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-7">
-                  {[...customerLogos, ...customerLogos].map((l, i) => {
-                    const copy = i >= customerLogos.length;
-                    return (
-                      <li class:list={['flex shrink-0 items-center px-9', copy && 'motion-reduce:hidden']} aria-hidden={copy ? 'true' : undefined}>
-                        <img class="w-auto max-w-[180px] opacity-70" src={`/logos/white/${l.file}.png`} alt={copy ? '' : l.name} style={`height:${l.h}px`} loading="lazy" decoding="async" />
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-              <div class="logo-fade-color pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden" aria-hidden="true">
-                <ul class="flex w-max animate-marquee items-center group-hover:[animation-play-state:paused]">
-                  {[...customerLogos, ...customerLogos].map((l) => (
-                    <li class="flex shrink-0 items-center px-9">
-                      <img class="w-auto max-w-[180px]" src={`/logos/color/${l.file}.png`} alt="" style={`height:${l.h}px`} loading="lazy" decoding="async" />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+
+      </section>
+
+      <!-- LOGOS: a white band under the hero, logos in grayscale (color on hover). -->
+      <section class="logos" aria-label="Customers">
+        <div class="wrap">
+          <p class="mono center">The world's most advanced SOCs depend on Cloud Range</p>
+        </div>
+        <!-- Marquee: each list is rendered twice and slides -50%, so the loop is seamless. Two layers scroll
+             in sync: grayscale logos masked away from the center, the same logos in color masked to the center,
+             so each logo turns to color as it passes through the spotlight. Pauses on hover; static, grayscale
+             and wrapped under reduced motion. -->
+        <div class="logo-marquee group relative mt-8">
+          <div class="logo-fade-gray overflow-hidden">
+            <ul class="flex w-max animate-marquee items-center group-hover:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-8" style={`animation-duration:${customerLogos.length * 3.5}s`}>
+              {[...customerLogos, ...customerLogos].map((l, i) => {
+                const copy = i >= customerLogos.length;
+                return (
+                  <li class:list={['flex shrink-0 items-center px-8', copy && 'motion-reduce:hidden']} aria-hidden={copy ? 'true' : undefined}>
+                    <img class="logo-img logo-gray w-auto" src={`/logos/customers/${l.file}.png`} alt={copy ? '' : l.name} style={`height:${l.h}px`} loading="lazy" decoding="async" />
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <div class="logo-fade-color pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden" aria-hidden="true">
+            <ul class="flex w-max animate-marquee items-center group-hover:[animation-play-state:paused]" style={`animation-duration:${customerLogos.length * 3.5}s`}>
+              {[...customerLogos, ...customerLogos].map((l) => (
+                <li class="flex shrink-0 items-center px-8">
+                  <img class="logo-img w-auto" src={`/logos/customers/${l.file}.png`} alt="" style={`height:${l.h}px`} loading="lazy" decoding="async" />
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -329,16 +375,51 @@ const scores = [
       </section>
 
       <!-- STATS -->
-      <section class="stats" aria-label="Quantifiable impact">
+      <section class="stats" aria-labelledby="stats-h">
+        <div class="wrap stats-head">
+          <h2 id="stats-h">Quantifiable Impact</h2>
+          <p>Organizations using Cloud Range move beyond assumed readiness to defensible, measurable performance.</p>
+        </div>
         <div class="wrap stats-in">
           {stats.map((s) => (
             <div>
-              <p class="stat">{s.value}<span>{s.unit}</span></p>
+              <p class="stat"><span class="count" data-count={s.value}>{s.value}</span><span>{s.unit}</span></p>
               <p class="muted">{s.label}</p>
             </div>
           ))}
         </div>
       </section>
+
+      <script>
+        // Count the stats up from 0 when the band scrolls into view (once). The final numbers are in the
+        // HTML, so without JavaScript, or with reduced motion, they simply show as is.
+        const counts = [...document.querySelectorAll<HTMLElement>('.stats .count')];
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (counts.length && !reduce && 'IntersectionObserver' in window) {
+          const fmt = new Intl.NumberFormat('en-US');
+          for (const el of counts) {
+            el.style.minWidth = `${el.getBoundingClientRect().width}px`; // hold the final width so nothing shifts
+            el.textContent    = '0';
+          }
+          const run = (el: HTMLElement) => {
+            const target = Number(el.dataset.count!.replace(/,/g, ''));
+            const start  = performance.now();
+            const dur    = 1600;
+            const tick   = (now: number) => {
+              const t = Math.min((now - start) / dur, 1);
+              el.textContent = fmt.format(Math.round(target * (1 - Math.pow(1 - t, 3)))); // ease-out cubic
+              if (t < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          };
+          const io = new IntersectionObserver((entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            counts.forEach(run);
+            io.disconnect();
+          }, { threshold: 0.4 });
+          io.observe(document.querySelector('.stats')!);
+        }
+      </script>
 
       <!-- INDUSTRIES -->
       <section class="sec" id="industries">
@@ -391,7 +472,7 @@ const scores = [
               <p class="eyebrow mono">Intel</p>
               <h2>Latest from Cloud Range</h2>
             </div>
-            <a href="#" class="link-quiet">All articles →</a>
+            <a href="/concept-a-v2/news" class="link-quiet">All articles →</a>
           </div>
           <ul class="posts">
             {posts.map((p) => (
@@ -459,13 +540,15 @@ const scores = [
   .st.missed { color: var(--red); background: rgba(255, 93, 93, 0.12); }
   .st.contained { color: var(--amber); background: rgba(255, 133, 0, 0.14); }
 
-  /* Logos */
-  /* Customer logos sit inside the hero, so its background, grid and glow run behind them. */
-  .logos { position: relative; z-index: 1; margin-top: 5.5rem; }
-  /* Complementary masks: white shows at the sides, color in the middle; edges fade to nothing. */
-  .logo-fade-white { mask-image: linear-gradient(to right, transparent, #000 8%, #000 32%, transparent 46%, transparent 54%, #000 68%, #000 92%, transparent); }
-  .logo-fade-color { mask-image: linear-gradient(to right, transparent 32%, #000 46%, #000 54%, transparent 68%); }
-  @media (prefers-reduced-motion: reduce) { .logo-fade-white { mask-image: none; } }
+  /* Logos: white band under the hero. Grayscale and faded (the grey overlay) at the sides; a color copy
+     shows only through a spotlight in the middle, so logos turn to color as they pass the center. */
+  .logos { padding: 3.25rem 0 3.5rem; background: #fff; color: #56625a; }
+  .logo-img { max-width: 170px; }
+  .logo-gray { filter: grayscale(1) contrast(1.1); opacity: 0.6; }
+  /* Complementary masks: gray at the sides, color in the middle; both edges fade to nothing. */
+  .logo-fade-gray  { mask-image: linear-gradient(to right, transparent, #000 6%, #000 34%, transparent 46%, transparent 54%, #000 66%, #000 94%, transparent); }
+  .logo-fade-color { mask-image: linear-gradient(to right, transparent 34%, #000 46%, #000 54%, transparent 66%); }
+  @media (prefers-reduced-motion: reduce) { .logo-fade-gray { mask-image: none; } }
 
   /* Sections */
   .sec { padding: 7rem 0; }
@@ -527,11 +610,16 @@ const scores = [
   .steps h3 { font-size: 1.6rem; }
 
   .stats { padding: 5rem 0; background: var(--green); color: var(--green-ink); }
-  .stats-in { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+  /* Heading inside the green band, above the numbers: centered, a smaller heading with the line tight under it. */
+  .stats-head { margin-bottom: 4.5rem; text-align: center; }
+  .stats-head h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); color: var(--green-ink); }
+  .stats-head p { margin-top: 0.4rem; font-size: 1.1rem; font-weight: 500; color: rgba(11, 20, 2, 0.75); text-wrap: balance; }
+  .stats-in { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; text-align: center; }
   .stat { font-family: 'Space Grotesk Variable', sans-serif; font-weight: 600; font-size: clamp(3rem, 6vw, 5rem); line-height: 1; letter-spacing: -0.04em; }
-  .stat span { font-size: 0.5em; vertical-align: top; margin-left: 2px; }
-  .stat span { color: inherit; }
-  .stats .muted { color: rgba(11, 20, 2, 0.75); margin-top: 0.75rem; max-width: 16rem; font-weight: 500; }
+  .stat .count { display: inline-block; font-variant-numeric: tabular-nums; }
+  .stat span:not(.count) { font-size: 0.5em; vertical-align: top; margin-left: 2px; }
+  .stat span:not(.count) { color: inherit; }
+  .stats .muted { color: rgba(11, 20, 2, 0.75); margin-top: 1.25rem; max-width: 19rem; margin-inline: auto; font-size: 1.1rem; line-height: 1.6; font-weight: 500; }
 
   .ind { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
   .ind a { position: relative; display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); overflow: hidden; background: var(--bg-2); transition: 0.2s; }
@@ -567,6 +655,7 @@ const scores = [
   main > section + section:not(.cta, #how)::before { content: ''; position: absolute; top: 0; left: 0; z-index: 2; width: calc(var(--cut) * 1.6); height: calc(var(--cut) * 2.1); background: var(--prev); clip-path: polygon(calc(var(--cut) * 1.14) calc(var(--cut) * 0.52), calc(var(--cut) * 1.53) calc(var(--cut) * 0.52), 0 calc(var(--cut) * 2.05), 0 calc(var(--cut) * 1.66)); pointer-events: none; }
   main > .light + section { --prev: #f4f6f2; }
   main > .stats + section { --prev: #84bd00; }
+  main > .logos + section { --prev: #fff; }
 
 
   /* Duotone photo treatment: every photo becomes purple-tinted monochrome so

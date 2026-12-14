@@ -1,0 +1,14 @@
+---
+import NewsIndex from '../../../../../components/a/NewsIndex.astro';
+import { posts, years, viewPaths, NEWS_BASE } from '../../../../../data/news';
+
+export function getStaticPaths() {
+  return years.map((y) => {
+    const set  = posts.filter((p) => p.publishedAt.startsWith(y.value));
+    const view = viewPaths(set, { base: `${NEWS_BASE}/year/${y.value}`, year: y.value, label: y.value })[0];
+    return { params: { year: y.value }, props: { view } };
+  });
+}
+const { view } = Astro.props;
+---
+<NewsIndex view={view} />

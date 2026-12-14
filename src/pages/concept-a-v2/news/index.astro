@@ -1,0 +1,7 @@
+---
+import NewsIndex from '../../../components/a/NewsIndex.astro';
+import { posts, viewPaths, NEWS_BASE } from '../../../data/news';
+
+const view = viewPaths(posts, { base: NEWS_BASE })[0];
+---
+<NewsIndex view={view} />
