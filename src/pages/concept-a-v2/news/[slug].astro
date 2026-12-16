@@ -164,6 +164,18 @@ const demoHref  = '/concept-a-v2#demo';
   /* Key takeaways callout (wrapped in a div in the Markdown). */
   .prose :global(.takeaways) { margin-block: 2.5rem; padding: 1.75rem 2rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
   .prose :global(.takeaways h3) { margin: 0 0 1rem; font-family: 'JetBrains Mono Variable', monospace; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #3d7a00; }
+  /* FAQ accordion: native <details> rows in a white card (no JS). The +/- is two CSS bars; the vertical one folds away when open. */
+  .prose :global(.faq) { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+  .prose :global(.faq details + details) { border-top: 1px solid var(--line); }
+  .prose :global(.faq summary) { position: relative; display: block; padding: 1.25rem 3.5rem 1.25rem 1.5rem; font-family: 'Space Grotesk Variable', sans-serif; font-size: 1.15rem; font-weight: 600; line-height: 1.35; color: var(--ink); cursor: pointer; list-style: none; }
+  .prose :global(.faq summary::-webkit-details-marker) { display: none; }
+  .prose :global(.faq summary::before),
+  .prose :global(.faq summary::after) { content: ''; position: absolute; right: 1.5rem; top: 50%; width: 14px; height: 2px; margin-top: -1px; background: #7a1fd6; transition: transform 0.2s; }
+  .prose :global(.faq summary::after) { transform: rotate(90deg); }
+  .prose :global(.faq details[open] summary::after) { transform: rotate(0deg); }
+  .prose :global(.faq summary:hover) { color: #7a1fd6; }
+  .prose :global(.faq summary:focus-visible) { outline: 2px solid #7a1fd6; outline-offset: -2px; border-radius: var(--radius); }
+  .prose :global(.faq p) { margin: 0; padding: 0 1.5rem 1.5rem; }
   .prose :global(.takeaways ul) { gap: 0.85rem; font-size: 1.05rem; }
 
   .tags { max-width: 46rem; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
@@ -215,6 +227,10 @@ const demoHref  = '/concept-a-v2#demo';
   article:has(.mode-toggle input:checked) .post-body .prose :global(a) { color: #c08bff; text-decoration-color: rgba(192, 139, 255, 0.4); }
   article:has(.mode-toggle input:checked) .post-body .prose :global(a:hover) { color: #dcc0ff; }
   article:has(.mode-toggle input:checked) .post-body .prose :global(.takeaways h3) { color: var(--lime); }
+  article:has(.mode-toggle input:checked) .post-body .prose :global(.faq) { background: #131814; border-color: var(--line); }
+  article:has(.mode-toggle input:checked) .post-body .prose :global(.faq summary::before),
+  article:has(.mode-toggle input:checked) .post-body .prose :global(.faq summary::after) { background: #c08bff; }
+  article:has(.mode-toggle input:checked) .post-body .prose :global(.faq summary:hover) { color: #c08bff; }
   article:has(.mode-toggle input:checked) .post-body .prose :global(.takeaways),
   article:has(.mode-toggle input:checked) .post-body .tags li,
   article:has(.mode-toggle input:checked) .post-body .side-light { background: #131814; }
@@ -233,6 +249,12 @@ const demoHref  = '/concept-a-v2#demo';
     .feature { aspect-ratio: 16 / 9; }
     .prose { font-size: 1.0625rem; }
     .prose :global(.takeaways) { padding: 1.4rem 1.25rem; }
+    .prose :global(.faq summary) { padding: 1.1rem 3rem 1.1rem 1.25rem; font-size: 1.05rem; }
+    .prose :global(.faq summary::before), .prose :global(.faq summary::after) { right: 1.25rem; }
+    .prose :global(.faq p) { padding: 0 1.25rem 1.25rem; }
     .side { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .prose :global(.faq summary::after) { transition: none; }
   }
 </style>

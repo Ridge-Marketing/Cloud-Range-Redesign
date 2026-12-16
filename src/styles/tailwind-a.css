@@ -4,6 +4,8 @@
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 
 @source '../pages/concept-a-v2.astro';
+@source '../pages/concept-a-v2/*.astro';
+@source '../components/a/LogoMarquee.astro';
 
 @theme {
   --animate-marquee: marquee 40s linear infinite;

@@ -1,0 +1,40 @@
+---
+// A v2 customer logo marquee (homepage and inner pages). Sits inside a white .logos section.
+// Uses Tailwind utilities, so this file is an @source in src/styles/tailwind-a.css.
+import { customerLogos } from '../../data/customer-logos';
+---
+  <!-- Marquee: each list is rendered twice and slides -50%, so the loop is seamless. Two layers scroll
+       in sync: grayscale logos masked away from the center, the same logos in color masked to the center,
+       so each logo turns to color as it passes through the spotlight. Pauses on hover; static, grayscale
+       and wrapped under reduced motion. -->
+  <div class="logo-marquee group relative mt-8">
+    <div class="logo-fade-gray overflow-hidden">
+      <ul class="flex w-max animate-marquee items-center group-hover:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-8" style={`animation-duration:${customerLogos.length * 3.5}s`}>
+        {[...customerLogos, ...customerLogos].map((l, i) => {
+          const copy = i >= customerLogos.length;
+          return (
+            <li class:list={['flex shrink-0 items-center px-8', copy && 'motion-reduce:hidden']} aria-hidden={copy ? 'true' : undefined}>
+              <img class="logo-img logo-gray w-auto" src={`/logos/customers/${l.file}.png`} alt={copy ? '' : l.name} style={`height:${l.h}px`} loading="lazy" decoding="async" />
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+    <div class="logo-fade-color pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden" aria-hidden="true">
+      <ul class="flex w-max animate-marquee items-center group-hover:[animation-play-state:paused]" style={`animation-duration:${customerLogos.length * 3.5}s`}>
+        {[...customerLogos, ...customerLogos].map((l) => (
+          <li class="flex shrink-0 items-center px-8">
+            <img class="logo-img w-auto" src={`/logos/customers/${l.file}.png`} alt="" style={`height:${l.h}px`} loading="lazy" decoding="async" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+<style>
+  .logo-img { max-width: 170px; }
+  .logo-gray { filter: grayscale(1) contrast(1.1); opacity: 0.6; }
+  .logo-fade-gray  { mask-image: linear-gradient(to right, transparent, #000 6%, #000 34%, transparent 46%, transparent 54%, #000 66%, #000 94%, transparent); }
+  .logo-fade-color { mask-image: linear-gradient(to right, transparent 34%, #000 46%, #000 54%, transparent 66%); }
+  @media (prefers-reduced-motion: reduce) { .logo-fade-gray { mask-image: none; } }
+</style>

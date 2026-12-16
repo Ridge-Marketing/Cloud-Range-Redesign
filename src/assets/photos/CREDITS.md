@@ -10,3 +10,4 @@ They are placeholders for concept review; replace with Cloud Range photography o
 - `computer-lab.jpg`: Computer lab at vgdc.jpg (public domain, Wikimedia Commons: https://commons.wikimedia.org/wiki/File%3AComputer_lab_at_vgdc.jpg)
 - `grid-control-room.jpg`: Altbach Power Plant Control Room.JPG (public domain, Wikimedia Commons: https://commons.wikimedia.org/wiki/File%3AAltbach_Power_Plant_Control_Room.JPG)
 - `ops-floor.jpg`: 20180706 Mission Control Johnson Space Center.jpg (public domain, Wikimedia Commons: https://commons.wikimedia.org/wiki/File%3A20180706_Mission_Control_Johnson_Space_Center.jpg)
+- `partner-deal.jpg`: "Two business partners shaking hands in agreement" by Ambre Estève (Unsplash License, free to use: https://unsplash.com/photos/gdCwuKCuJWY)

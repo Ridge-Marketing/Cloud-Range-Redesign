@@ -23,8 +23,7 @@ const { demoHref = '#demo' } = Astro.props;
       ))}
     </nav>
     <div class="hdr-cta">
-      <a href="#" class="link-quiet">Partner portal</a>
-      <a href={demoHref} class="btn btn-brand">Request a demo</a>
+      <a href={demoHref} class="btn btn-brand">Get a demo</a>
     </div>
     <details class="mnav">
       <summary aria-label="Open menu"><span></span><span></span></summary>
@@ -35,7 +34,7 @@ const { demoHref = '#demo' } = Astro.props;
             <ul>{g.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
           </div>
         ))}
-        <a href={demoHref} class="btn btn-brand">Request a demo</a>
+        <a href={demoHref} class="btn btn-brand">Get a demo</a>
       </div>
     </details>
   </div>

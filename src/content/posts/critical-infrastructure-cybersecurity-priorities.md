@@ -142,22 +142,25 @@ Securing critical infrastructure is ultimately about more than having the right 
 
 ## Frequently Asked Questions
 
-### What are the biggest cybersecurity risks to critical infrastructure?
-
-Critical infrastructure faces risks including compromised remote access, exposed or legacy systems, weak IT/OT segmentation, excessive permissions, unmanaged security exceptions, incomplete asset visibility, and attacks targeting industrial processes or essential services. The specific risk varies by sector, architecture, technology, and operational requirements.
-
-### Why is OT cybersecurity different from traditional IT security?
-
-OT environments often include specialized industrial equipment, legacy systems, proprietary protocols, and operational requirements that differ from traditional IT environments. Availability, safety, and continuity of operations can also limit practices such as frequent patching or taking systems offline for maintenance.
-
-### What are cyber-physical systems (CPS)?
-
-Cyber-physical systems (CPS) integrate computing, networking, and physical processes. In critical infrastructure, CPS can include industrial control systems and connected technologies used to monitor or control physical operations across sectors such as energy, water, manufacturing, and transportation.
-
-### What is zero trust in an OT environment?
-
-Zero trust uses identity, device, policy, and least-privilege principles to control access to specific resources rather than assuming that a user or system can be trusted based on network location. In OT environments, the approach also has to account for legacy technologies and operational use cases that may still require network-level connectivity.
-
-### How can critical infrastructure operators test cyber readiness?
-
-Critical infrastructure operators can use realistic IT/OT cyber simulations to evaluate how effectively teams detect, investigate, contain, and respond to attacks without putting production systems at risk. Simulations based on real adversary techniques can expose gaps in tools, processes, coordination, and response before those gaps affect operational systems.
+<div class="faq">
+<details>
+<summary>What are the biggest cybersecurity risks to critical infrastructure?</summary>
+<p>Critical infrastructure faces risks including compromised remote access, exposed or legacy systems, weak IT/OT segmentation, excessive permissions, unmanaged security exceptions, incomplete asset visibility, and attacks targeting industrial processes or essential services. The specific risk varies by sector, architecture, technology, and operational requirements.</p>
+</details>
+<details>
+<summary>Why is OT cybersecurity different from traditional IT security?</summary>
+<p>OT environments often include specialized industrial equipment, legacy systems, proprietary protocols, and operational requirements that differ from traditional IT environments. Availability, safety, and continuity of operations can also limit practices such as frequent patching or taking systems offline for maintenance.</p>
+</details>
+<details>
+<summary>What are cyber-physical systems (CPS)?</summary>
+<p>Cyber-physical systems (CPS) integrate computing, networking, and physical processes. In critical infrastructure, CPS can include industrial control systems and connected technologies used to monitor or control physical operations across sectors such as energy, water, manufacturing, and transportation.</p>
+</details>
+<details>
+<summary>What is zero trust in an OT environment?</summary>
+<p>Zero trust uses identity, device, policy, and least-privilege principles to control access to specific resources rather than assuming that a user or system can be trusted based on network location. In OT environments, the approach also has to account for legacy technologies and operational use cases that may still require network-level connectivity.</p>
+</details>
+<details>
+<summary>How can critical infrastructure operators test cyber readiness?</summary>
+<p>Critical infrastructure operators can use realistic IT/OT cyber simulations to evaluate how effectively teams detect, investigate, contain, and respond to attacks without putting production systems at risk. Simulations based on real adversary techniques can expose gaps in tools, processes, coordination, and response before those gaps affect operational systems.</p>
+</details>
+</div>

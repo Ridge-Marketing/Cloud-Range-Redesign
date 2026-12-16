@@ -1,0 +1,429 @@
+---
+// Concept A v2 "Become a Partner" page (live: cloudrangecyber.com/become-a-partner).
+// Introduces the inner-page hero: black on the left, a purple-washed photo fading in from the right.
+// Then the white customer logo strip, and an off-white body with the partner application (a CSS-only
+// stepped form that does not submit) and a sidebar pointing to the other partner programs.
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/a/Header.astro';
+import Footer from '../../components/a/Footer.astro';
+import Cta from '../../components/a/Cta.astro';
+import Icon from '../../components/Icon.astro';
+import LogoMarquee from '../../components/a/LogoMarquee.astro';
+import '../../styles/concept-a.css';
+import '../../styles/tailwind-a.css';
+import type { IconName } from '../../data/icons';
+import heroImg from '../../assets/photos/partner-deal.jpg';
+
+interface Field {
+  id:     string;
+  label:  string;
+  type?:  'text' | 'email' | 'tel' | 'url' | 'textarea' | 'select';
+  req?:   boolean;
+  full?:  boolean;
+  opts?:  string[];
+  hint?:  string;
+}
+
+// The live HubSpot form's 22 fields, regrouped into four short steps.
+const months    = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const countries = ['United States', 'Canada', 'United Kingdom', 'Australia', 'Germany', 'France', 'India', 'Japan', 'Singapore', 'United Arab Emirates', 'Other'];
+const interests = [
+  'Using Cloud Range SOC Analyst training within your own organization',
+  'Reselling Cloud Range SOC Analyst training services to your customers',
+  'Reselling manufacturer-specific product training',
+  'Reselling hosted cyber range solutions',
+  'Reselling on-prem cyber range solutions',
+  'Other',
+];
+const partnerTypes = ['Reseller', 'Distributor', 'MSP', 'MSSP', 'Product Manufacturer', 'Risk Management Firm', 'Consultant', 'Educational Institution', 'Other'];
+const distributors = ['Arrow', 'Ingram Micro', 'Synnex', 'Other'];
+
+const steps: { title: string; heading: string; fields: Field[] }[] = [
+  {
+    title:   'About you',
+    heading: 'Who should we talk to?',
+    fields:  [
+      { id: 'first',    label: 'First name',     req: true },
+      { id: 'last',     label: 'Last name',      req: true },
+      { id: 'email',    label: 'Business email', req: true, type: 'email' },
+      { id: 'phone',    label: 'Phone number',   req: true, type: 'tel' },
+    ],
+  },
+  {
+    title:   'Company',
+    heading: 'Tell us about your company.',
+    fields:  [
+      { id: 'company',  label: 'Company name',              req: true },
+      { id: 'website',  label: 'Website URL',               req: true, type: 'url' },
+      { id: 'since',    label: 'In business since',         req: true, hint: 'Year' },
+      { id: 'fiscal',   label: 'Fiscal year begins',        req: true, type: 'select', opts: months },
+      { id: 'locator',  label: 'Email for partner locator', req: true, type: 'email', hint: 'Shown to customers who find you' },
+      { id: 'mainline', label: 'Office main phone',         req: true, type: 'tel' },
+      { id: 'desc',     label: 'Company description',       req: true, type: 'textarea', full: true },
+    ],
+  },
+  {
+    title:   'Location',
+    heading: 'Where are you based?',
+    fields:  [
+      { id: 'address',  label: 'Billing address', req: true, full: true },
+      { id: 'city',     label: 'City',            req: true },
+      { id: 'postal',   label: 'Postal code' },
+      { id: 'country',  label: 'Country/Region',  req: true, type: 'select', opts: countries, full: true },
+    ],
+  },
+  {
+    title:   'Partnership',
+    heading: 'How would you like to partner?',
+    fields:  [
+      { id: 'interest', label: 'What are you interested in?',            req: true, type: 'select', opts: interests, full: true },
+      { id: 'vendors',  label: 'Vendors and manufacturers you work with' },
+      { id: 'services', label: 'Services you provide',                   hint: 'Security, networking, managed services…' },
+      { id: 'heard',    label: 'How did you hear about Cloud Range?',    req: true, full: true },
+      { id: 'message',  label: 'Anything else?',                         type: 'textarea', full: true },
+    ],
+  },
+];
+
+const programs: { icon: IconName; title: string; href: string }[] = [
+  { icon: 'building',      title: 'VARs & Distributors',       href: '#' },
+  { icon: 'microchip-ai',  title: 'Tech Manufacturers & OEMs', href: '#' },
+  { icon: 'shield-halved', title: 'MSSPs',                     href: '#' },
+];
+
+const perks: { icon: IconName; title: string; body: string }[] = [
+  { icon: 'graduation-cap-light', title: 'Train teams faster',     body: 'Give customers a quicker, more effective way to skill up their security staff.' },
+  { icon: 'gauge-high-light',     title: 'Shorten sales cycles',   body: 'Let buyers prove out the security technologies you sell in a live-fire range.' },
+  { icon: 'bullseye-arrow-light', title: 'Grow profit',            body: 'Add high-value services on top of the products already in your portfolio.' },
+];
+---
+<Base title="Become a Partner — Cloud Range" description="Join the Cloud Range partner program. Cloud Range is 100% partner-driven.">
+  <div class="a">
+    <Header />
+
+    <main>
+      <!-- Inner-page hero: black on the left, the photo fades in from the right under a purple wash. -->
+      <section class="ihero">
+        <div class="ihero-photo" aria-hidden="true">
+          <Image src={heroImg} alt="" widths={[800, 1400, 2000]} sizes="(max-width: 900px) 100vw, 65vw" loading="eager" />
+        </div>
+        <div class="grid-bg" aria-hidden="true"></div>
+        <div class="wrap ihero-in">
+          <nav class="crumbs mono" aria-label="Breadcrumb">
+            <a href="#">Partners</a>
+            <span aria-hidden="true">/</span>
+            <span>Become a partner</span>
+          </nav>
+          <h1>Solve <span class="hl">real problems</span> for your customers.</h1>
+          <p class="lede"><strong>Become a Cloud Range Partner.</strong> Join a 100% partner-driven program, so you can bring live-fire cyber readiness to your customers and shorten sales cycles.</p>
+          <div class="hero-ctas">
+            <a href="#apply" class="btn btn-purple btn-lg">Apply to partner</a>
+            <a href="#programs" class="btn btn-ghost btn-lg">Other partner programs</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="logos" aria-label="Customers">
+        <div class="wrap">
+          <p class="mono center">The world's most advanced SOCs depend on Cloud Range</p>
+        </div>
+        <LogoMarquee />
+      </section>
+
+      <section class="light pbody" id="apply" aria-labelledby="apply-h">
+        <div class="wrap pgrid">
+          <div class="pmain">
+            <p class="eyebrow mono">Partner program</p>
+            <h2 id="apply-h">Become a Cloud Range partner</h2>
+            <p class="intro">Our partners want to offer best-in-class products and services. Channel partners, distributors and solution providers choose Cloud Range because it trains cybersecurity staff quickly and effectively, which shortens sales cycles for leading security technologies and increases profit.</p>
+            <!-- Shared gradient for the perk icons: the stencil headline's lime-to-mint, a step deeper so it holds up on off-white. -->
+            <svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="perk-grad" x1="0" y1="0" x2="1" y2="0.35">
+                  <stop offset="0" stop-color="#84bd00" />
+                  <stop offset="1" stop-color="#3fc56e" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <ul class="perks">
+              {perks.map((p) => (
+                <li>
+                  <span class="perk-ic"><Icon name={p.icon} size="2.375rem" /></span>
+                  <strong>{p.title}</strong>
+                  <span>{p.body}</span>
+                </li>
+              ))}
+            </ul>
+
+            <!-- Stepped application. CSS-only: a hidden radio per step, and :has() shows the matching
+                 fieldset. "Next"/"Back" are labels for those radios. Mockup only: nothing submits. -->
+            <div class="apply">
+              <div class="apply-hdr">
+                <h3>Be a leader. Join us.</h3>
+                <p>Fields marked <span class="req">*</span> are required.</p>
+              </div>
+              <form class="pform" aria-label="Partner application">
+                <ol class="prog">
+                  {steps.map((s, i) => (
+                    <li>
+                      <input type="radio" name="step" id={`step-${i + 1}`} class="sr-only" checked={i === 0} />
+                      <label for={`step-${i + 1}`}><span class="n">{i + 1}</span><span class="t">{s.title}</span></label>
+                    </li>
+                  ))}
+                </ol>
+                <div class="bar" aria-hidden="true"><i></i></div>
+                <input type="radio" name="step" id="step-done" class="sr-only" tabindex="-1" />
+
+                {steps.map((s, i) => (
+                  <fieldset class={`step step-${i + 1}`}>
+                    <legend>{s.heading}</legend>
+                    <div class="fields">
+                      {i === 3 && (
+                        <>
+                          <div class="fld full">
+                            <span class="fl">Are you a… <span class="req">*</span></span>
+                            <div class="chips">
+                              {partnerTypes.map((t) => <label class="chip"><input type="checkbox" name="type" value={t} /><span>{t}</span></label>)}
+                            </div>
+                          </div>
+                          <div class="fld full">
+                            <span class="fl">Distributors you work with</span>
+                            <div class="chips">
+                              {distributors.map((t) => <label class="chip"><input type="checkbox" name="dist" value={t} /><span>{t}</span></label>)}
+                            </div>
+                          </div>
+                        </>
+                      )}
+                      {s.fields.map((f) => (
+                        <label class:list={['fld', { full: f.full }]}>
+                          <span class="fl">{f.label}{f.req && <span class="req"> *</span>}</span>
+                          {f.type === 'textarea' ? (
+                            <textarea name={f.id} rows="4" required={f.req}></textarea>
+                          ) : f.type === 'select' ? (
+                            <select name={f.id} required={f.req}>
+                              <option value="">Select…</option>
+                              {f.opts!.map((o) => <option>{o}</option>)}
+                            </select>
+                          ) : (
+                            <input name={f.id} type={f.type ?? 'text'} required={f.req} placeholder={f.hint} />
+                          )}
+                        </label>
+                      ))}
+                    </div>
+                    <div class="step-nav">
+                      {i > 0 ? <label for={`step-${i}`} class="back"><Icon name="chevron-left" size={12} /> Back</label> : <span></span>}
+                      {i < steps.length - 1
+                        ? <label for={`step-${i + 2}`} class="btn btn-purple">Next: {steps[i + 1].title} <Icon name="arrow-right" size={13} /></label>
+                        : <label for="step-done" class="btn btn-brand">Submit application</label>}
+                    </div>
+                  </fieldset>
+                ))}
+
+                <div class="step step-done" role="status">
+                  <span class="done-ic"><Icon name="circle-check" size="2rem" /></span>
+                  <h4>Application received</h4>
+                  <p>Thanks for applying. Our partner team will review your details and reach out within two business days.</p>
+                  <label for="step-1" class="back">Start over</label>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <aside class="pside" id="programs" aria-labelledby="programs-h">
+            <div class="side-card side-light">
+              <h2 id="programs-h">Not a reseller? There's a program for that.</h2>
+              <p>Cloud Range works with partners across the channel. If one of these fits how you go to market better, start there.</p>
+              <ul class="progs">
+                {programs.map((p) => (
+                  <li>
+                    <a href={p.href}>
+                      <span class="prog-ic"><Icon name={p.icon} size="1.15rem" /></span>
+                      <strong class="prog-tx">{p.title}</strong>
+                      <span class="prog-go"><Icon name="arrow-right" size={13} /></span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p class="portal">Already a partner? <a href="#">Partner portal <Icon name="arrow-right" size={11} /></a></p>
+            </div>
+            <div class="side-card side-dark">
+              <div class="side-grid" aria-hidden="true"></div>
+              <p class="side-k mono">See it first</p>
+              <h2>Want to see the range before you apply?</h2>
+              <p>Get a 30-minute live-fire demo in your own environment.</p>
+              <a href="#demo" class="btn btn-brand">Get a demo</a>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <Cta id="demo" compact />
+    </main>
+
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* Section corner cuts, as on the homepage. */
+  main > section { position: relative; }
+  main > section + section:not(.cta)::after { content: ''; position: absolute; top: -1px; left: 0; z-index: 2; width: var(--cut); height: calc(var(--cut) + 1px); background: var(--prev); clip-path: polygon(0 0, 100% 0, 0 100%); pointer-events: none; }
+  main > section + section:not(.cta)::before { content: ''; position: absolute; top: 0; left: 0; z-index: 2; width: calc(var(--cut) * 1.6); height: calc(var(--cut) * 2.1); background: var(--prev); clip-path: polygon(calc(var(--cut) * 1.14) calc(var(--cut) * 0.52), calc(var(--cut) * 1.53) calc(var(--cut) * 0.52), 0 calc(var(--cut) * 2.05), 0 calc(var(--cut) * 1.66)); pointer-events: none; }
+  main > .ihero + section { --prev: #000; }
+  main > .logos + section { --prev: #fff; }
+
+  /* Inner-page hero. */
+  .ihero { position: relative; overflow: hidden; display: grid; align-items: center; min-height: clamp(410px, 36vw, 510px); padding: clamp(3.6rem, 5.5vw, 5.25rem) 0; background: #000; }
+  .ihero-photo { position: absolute; inset: 0 0 0 auto; width: 62%; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 55%); }
+  .ihero-photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; filter: grayscale(1) contrast(1.1) brightness(0.8); transform: scale(1.15); transform-origin: 0 50%; }
+  /* The scale (from the left edge) is a per-photo crop: it pushes the handshake right, away from the text. Retune if the photo changes. */
+  /* Purple wash, strongest toward the right edge. */
+  .ihero-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(147, 0, 254, 0.2), rgba(147, 0, 254, 0.5) 70%, rgba(147, 0, 254, 0.42)), linear-gradient(0deg, rgba(0, 0, 0, 0.45), transparent 45%); }
+  /* Line grid over the photo, faded out at the edges with a radial mask like the other heroes; slightly brighter so it reads on the purple. */
+  .ihero .grid-bg { --line: rgba(255, 255, 255, 0.1); mask-image: radial-gradient(ellipse 60% 85% at 72% 35%, #000 15%, transparent 75%); }
+  .ihero-in { position: relative; z-index: 1; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 0.6rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .crumbs a { color: var(--lime); }
+  .crumbs a:hover { color: var(--lime-2); }
+  h1 { max-width: 18ch; font-size: clamp(2.4rem, 4.8vw, 4rem); line-height: 1.05; letter-spacing: -0.025em; }
+  h1 .hl { font-family: 'Saira Stencil One', 'Inter Variable', sans-serif; font-weight: 400; letter-spacing: 0; text-transform: uppercase; background: linear-gradient(100deg, #a2f900, #5adb78); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { max-width: 37rem; margin: 1.5rem 0 2.25rem; font-size: 1.12rem; color: #b9c3bc; }
+  .lede strong { color: #fff; font-weight: 600; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  /* Logo strip (white band). */
+  .logos { padding: 3.25rem 0 3.5rem; background: #fff; color: #56625a; }
+
+  /* Body: application + sidebar. */
+  .pbody { padding: clamp(4.5rem, 7vw, 7rem) 0; }
+  .pgrid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(2.5rem, 5vw, 5rem); align-items: start; }
+  .eyebrow { color: #6b17c2; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; }
+  .pmain h2 { margin-top: 0.75rem; font-size: clamp(2rem, 3.4vw, 2.75rem); }
+  .intro { max-width: 44rem; margin-top: 1.25rem; font-size: 1.1rem; line-height: 1.7; color: #3d443f; }
+  .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin: 2.25rem 0 3rem; padding: 0; list-style: none; }
+  .perks li { display: grid; gap: 0.35rem; align-content: start; font-size: 0.92rem; line-height: 1.55; color: #56625a; }
+  .perks strong { color: #1f2420; font-size: 1rem; }
+  .perk-ic { display: block; margin-bottom: 0.5rem; line-height: 0; }
+  .perk-ic :global(svg) { fill: url(#perk-grad); }
+
+  /* Application card */
+  .apply { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: 0 20px 40px -28px rgba(15, 35, 10, 0.25); }
+  .apply-hdr { padding: 1.75rem 2rem 0; }
+  .apply-hdr h3 { font-size: 1.45rem; color: #1f2420; }
+  .apply-hdr p { margin-top: 0.35rem; font-size: 0.8rem; color: #56625a; }
+  .req { color: #7a1fd6; }
+  .pform { padding: 1.5rem 2rem 2rem; }
+
+  /* Progress: numbered steps + a bar. Current = purple, done = green. */
+  .prog { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .prog label { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.8rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: #8a958d; cursor: pointer; transition: background 0.15s, color 0.15s; }
+  .prog label:hover { color: #1f2420; }
+  .prog .n { font: 600 0.75rem 'JetBrains Mono Variable', monospace; color: inherit; }
+  .prog input:focus-visible + label { outline: 2px solid #7a1fd6; outline-offset: 2px; }
+  .bar { height: 3px; margin: 1.1rem 0 2rem; background: #e6ebe2; border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: calc(var(--p, 1) * 25%); background: linear-gradient(90deg, var(--green), #5adb78); transition: width 0.3s; }
+  .pform:has(#step-2:checked) { --p: 2; }
+  .pform:has(#step-3:checked) { --p: 3; }
+  .pform:has(#step-4:checked) { --p: 4; }
+  .pform:has(#step-done:checked) { --p: 4; }
+  .pform:has(#step-1:checked) .prog li:nth-child(1) label,
+  .pform:has(#step-2:checked) .prog li:nth-child(2) label,
+  .pform:has(#step-3:checked) .prog li:nth-child(3) label,
+  .pform:has(#step-4:checked) .prog li:nth-child(4) label { background: #0e120f; color: #fff; }
+  .pform:has(#step-1:checked) .prog li:nth-child(1) .n,
+  .pform:has(#step-2:checked) .prog li:nth-child(2) .n,
+  .pform:has(#step-3:checked) .prog li:nth-child(3) .n,
+  .pform:has(#step-4:checked) .prog li:nth-child(4) .n { color: #a2f900; }
+  .pform:has(#step-2:checked) .prog li:nth-child(-n + 1) .n,
+  .pform:has(#step-3:checked) .prog li:nth-child(-n + 2) .n,
+  .pform:has(#step-4:checked) .prog li:nth-child(-n + 3) .n,
+  .pform:has(#step-done:checked) .prog li .n { color: #4c8a00; }
+
+  /* Steps */
+  .step { display: none; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .pform:has(#step-1:checked) .step-1,
+  .pform:has(#step-2:checked) .step-2,
+  .pform:has(#step-3:checked) .step-3,
+  .pform:has(#step-4:checked) .step-4,
+  .pform:has(#step-done:checked) .step-done { display: block; }
+  legend { padding: 0; margin-bottom: 1.25rem; font: 600 1.15rem 'Space Grotesk Variable', sans-serif; color: #1f2420; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem; }
+  .fld { display: grid; gap: 0.4rem; align-content: start; }
+  .fld.full { grid-column: 1 / -1; }
+  .fl { font-size: 0.85rem; font-weight: 600; color: #3d443f; }
+  .fld :is(input, select, textarea) { width: 100%; padding: 0.75rem 0.9rem; border: 0; border-radius: 6px; background: #f5f5f5; font: inherit; font-size: 0.95rem; color: #1f2420; transition: box-shadow 0.15s; }
+  .fld select { appearance: none; padding-right: 2.25rem; background: #f5f5f5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2356625a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 0.9rem center; }
+  .fld textarea { resize: vertical; }
+  .fld ::placeholder { color: #a3ada6; }
+  .fld :is(input, select, textarea):focus { outline: none; box-shadow: 0 0 0 2px #7a1fd6; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; }
+  .chip span { display: block; padding: 0.45rem 0.85rem; border: 1px solid #d0d9cb; border-radius: 999px; font-size: 0.85rem; color: #3d443f; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+  .chip:hover span { border-color: #7a1fd6; }
+  .chip input:checked + span { background: #7a1fd6; border-color: #7a1fd6; color: #fff; }
+  .chip input:focus-visible + span { outline: 2px solid #7a1fd6; outline-offset: 2px; }
+  .step-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .step-nav .btn { cursor: pointer; }
+  .back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; color: #56625a; cursor: pointer; }
+  .back:hover { color: #1f2420; }
+  .step-done { padding: 1rem 0 0.5rem; text-align: center; }
+  .step-done h4 { margin-top: 0.75rem; font: 600 1.4rem 'Space Grotesk Variable', sans-serif; color: #1f2420; }
+  .step-done p { max-width: 28rem; margin: 0.5rem auto 1.25rem; color: #56625a; }
+  .done-ic { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(132, 189, 0, 0.16); color: #4c8a00; }
+
+  /* Sidebar */
+  .pside { position: sticky; top: 92px; display: grid; gap: 1.25rem; }
+  .side-card { position: relative; overflow: hidden; display: grid; gap: 0.9rem; justify-items: start; padding: 2rem 1.75rem; border-radius: var(--radius); }
+  .side-card h2 { font-size: 1.45rem; line-height: 1.15; }
+  .side-card > p:not(.side-k) { font-size: 0.95rem; line-height: 1.6; }
+  .side-card .btn { margin-top: 0.5rem; }
+  .side-k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .side-light { background: #fff; border: 1px solid var(--line); }
+  .side-light .side-k { color: #6b17c2; }
+  .side-light h2 { color: #1f2420; }
+  .side-light > p:not(.side-k, .portal) { color: #56625a; font-size: 0.85rem; line-height: 1.55; }
+  .progs { justify-self: stretch; display: grid; margin: 0.25rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .progs li { border-bottom: 1px solid var(--line); }
+  .progs a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.85rem; padding: 0.95rem 0; }
+  .prog-ic { display: grid; place-items: center; width: 1.4rem; color: #7a1fd6; }
+  .prog-tx { font-size: 0.85rem; color: #1f2420; }
+  .prog-go { color: #7a1fd6; transition: transform 0.2s; }
+  .progs a:hover .prog-tx { color: #7a1fd6; }
+  .progs a:hover .prog-go { transform: translateX(3px); }
+  .portal { font-size: 0.88rem; color: #56625a; }
+  .portal a { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 700; color: #7a1fd6; }
+  .portal a:hover { color: #5a0fa8; }
+  .side-dark { --line: rgba(255, 255, 255, 0.08); background: radial-gradient(ellipse 90% 70% at 100% 0%, rgba(147, 0, 254, 0.42), transparent 70%), #070a08; color: #eff3ef; }
+  .side-dark > :not(.side-grid) { position: relative; }
+  .side-dark .side-k { color: var(--green); }
+  .side-dark > p:not(.side-k) { color: #b3bdb6; }
+  .side-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(ellipse 80% 60% at 100% 0%, #000 20%, transparent 75%); }
+
+  @media (max-width: 1000px) {
+    .pgrid { grid-template-columns: 1fr; }
+    .pside { position: static; }
+  }
+  @media (max-width: 900px) {
+    .ihero-photo { width: 100%; mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35), #000 80%); }
+  }
+  @media (max-width: 640px) {
+    .perks { grid-template-columns: 1fr; }
+    .apply-hdr { padding: 1.5rem 1.25rem 0; }
+    .pform { padding: 1.25rem 1.25rem 1.5rem; }
+    .fields { grid-template-columns: 1fr; }
+    .prog { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+    .prog .t { display: none; }
+    .pform:has(#step-1:checked) .prog li:nth-child(1) .t,
+    .pform:has(#step-2:checked) .prog li:nth-child(2) .t,
+    .pform:has(#step-3:checked) .prog li:nth-child(3) .t,
+    .pform:has(#step-4:checked) .prog li:nth-child(4) .t { display: inline; }
+    .step-nav .btn { white-space: normal; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar i, .prog-go { transition: none; }
+  }
+</style>

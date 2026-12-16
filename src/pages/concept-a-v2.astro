@@ -9,6 +9,7 @@ import Footer from '../components/a/Footer.astro';
 import Cta from '../components/a/Cta.astro';
 import Icon from '../components/Icon.astro';
 import HeroTopology from '../components/HeroTopology.astro';
+import LogoMarquee from '../components/a/LogoMarquee.astro';
 import '../styles/concept-a.css';
 import '../styles/tailwind-a.css';
 import type { IconName } from '../data/icons';
@@ -54,63 +55,6 @@ const industryIcons: Record<string, IconName> = {
 const assumed   = ['Training completed', 'Tools deployed', 'AI tested in isolation', 'Annual tabletop'];
 const validated = ['Performance under live attack', 'Detection proven in your stack', 'Agents scored on real decisions', 'Continuous, measured improvement'];
 
-// Customer logos from the client's "2026 Customer Logos" PDF (plus AWS and BlueCross BlueShield
-// from the live site), shown in grayscale. Heights are set per logo from its shape so wide
-// wordmarks and square seals read at about the same visual weight.
-const customerLogos = [
-  { file: 'anthropic',                   name: 'Anthropic',                                          h: 20 },
-  { file: 'ibm',                         name: 'IBM',                                                h: 38 },
-  { file: 'aws',                         name: 'AWS',                                                h: 47 },
-  { file: 'texas-dfps',                  name: 'Texas Department of Family and Protective Services', h: 26 },
-  { file: 'booz-allen-hamilton',         name: 'Booz Allen Hamilton',                                h: 20 },
-  { file: 'ey',                          name: 'EY',                                                 h: 54 },
-  { file: 'nextera-energy',              name: 'NextEra Energy',                                     h: 40 },
-  { file: 'racetrac',                    name: 'RaceTrac',                                           h: 29 },
-  { file: 'xerox',                       name: 'Xerox',                                              h: 28 },
-  { file: 'lexmark',                     name: 'Lexmark',                                            h: 28 },
-  { file: 'bluecross-blueshield',        name: 'BlueCross BlueShield',                               h: 27 },
-  { file: 'heb',                         name: 'H-E-B',                                              h: 35 },
-  { file: 'levis',                       name: "Levi's",                                             h: 42 },
-  { file: 'us-coast-guard',              name: 'U.S. Coast Guard',                                   h: 54 },
-  { file: 'texas-dept-criminal-justice', name: 'Texas Department of Criminal Justice',               h: 54 },
-  { file: 'caci',                        name: 'CACI',                                               h: 36 },
-  { file: 'travelers',                   name: 'Travelers',                                          h: 27 },
-  { file: 'florida-blue',                name: 'Florida Blue',                                       h: 21 },
-  { file: 'allan-gray',                  name: 'Allan Gray',                                         h: 27 },
-  { file: 'hss',                         name: 'HSS',                                                h: 54 },
-  { file: 'unlv',                        name: 'UNLV',                                               h: 33 },
-  { file: 'hpe',                         name: 'HPE',                                                h: 41 },
-  { file: 'purdue',                      name: 'Purdue University',                                  h: 26 },
-  { file: 'hca-healthcare',              name: 'HCA Healthcare',                                     h: 40 },
-  { file: 'fpl',                         name: 'FPL',                                                h: 54 },
-  { file: 'tampa-general-hospital',      name: 'Tampa General Hospital',                             h: 33 },
-  { file: 'vt-industries',               name: 'VT Industries',                                      h: 54 },
-  { file: 'full-sail-university',        name: 'Full Sail University',                               h: 21 },
-  { file: 'marshall',                    name: 'Marshall University',                                h: 49 },
-  { file: 'arizona-state',               name: 'Arizona State University',                           h: 53 },
-  { file: 'rwjbarnabas-health',          name: 'RWJBarnabas Health',                                 h: 28 },
-  { file: 'iso-new-england',             name: 'ISO New England',                                    h: 41 },
-  { file: 'cha',                         name: 'Cambridge Health Alliance',                          h: 23 },
-  { file: 'cyber-strong-nebraska',       name: 'Cyber Strong Nebraska',                              h: 23 },
-  { file: 'foothill-de-anza',            name: 'Foothill-De Anza Community College District',        h: 51 },
-  { file: 'bain',                        name: 'Bain & Company',                                     h: 21 },
-  { file: 'collin-college',              name: 'Collin College',                                     h: 29 },
-  { file: 'city-colleges-chicago',       name: 'City Colleges of Chicago',                           h: 24 },
-  { file: 'msti',                        name: 'MSTI',                                               h: 38 },
-  { file: 'hartford-healthcare',         name: 'Hartford HealthCare',                                h: 20 },
-  { file: 'tctc',                        name: 'Tri-County Technical College',                       h: 54 },
-  { file: 'suny-broome',                 name: 'SUNY Broome',                                        h: 20 },
-  { file: 'florida-dcf',                 name: 'Florida Department of Children and Families',        h: 27 },
-  { file: 'molina-healthcare',           name: 'Molina Healthcare',                                  h: 33 },
-  { file: 'premise-health',              name: 'Premise Health',                                     h: 38 },
-  { file: 'metropolitan-state-denver',   name: 'Metropolitan State University of Denver',            h: 27 },
-  { file: 'mec',                         name: 'MEC',                                                h: 54 },
-  { file: 'lumentum',                    name: 'Lumentum',                                           h: 27 },
-  { file: 'devry',                       name: 'DeVry University',                                   h: 20 },
-  { file: 'southeast-missouri-state',    name: 'Southeast Missouri State University',                h: 38 },
-  { file: 'jacksonville-university',     name: 'Jacksonville University',                            h: 29 },
-  { file: 'middle-tennessee-state',      name: 'Middle Tennessee State University',                  h: 26 },
-];
 
 const trace = [
   { who: 'agent', step: 'Alert ingested',         detail: 'EDR · lsass.exe accessed by rundll32',  state: 'ok'   },
@@ -150,10 +94,13 @@ const scores = [
         <div class="grid-bg" aria-hidden="true"></div>
         <div class="wrap hero-in">
           <div class="hero-copy">
+            <a href="#award" class="pill">
+              <span class="pill-dot"></span> Named {award.title} <span aria-hidden="true">→</span>
+            </a>
             <h1>Don’t Assume You’re Ready for an Attack. <span class="prove">Prove it.</span></h1>
             <p class="lede">{hero.body}</p>
             <div class="hero-ctas">
-              <a href="#demo" class="btn btn-purple btn-lg">Request a demo</a>
+              <a href="#demo" class="btn btn-purple btn-lg">Get a demo</a>
               <a href="#how" class="btn btn-ghost btn-lg">See how it works</a>
             </div>
           </div>
@@ -188,33 +135,7 @@ const scores = [
         <div class="wrap">
           <p class="mono center">The world's most advanced SOCs depend on Cloud Range</p>
         </div>
-        <!-- Marquee: each list is rendered twice and slides -50%, so the loop is seamless. Two layers scroll
-             in sync: grayscale logos masked away from the center, the same logos in color masked to the center,
-             so each logo turns to color as it passes through the spotlight. Pauses on hover; static, grayscale
-             and wrapped under reduced motion. -->
-        <div class="logo-marquee group relative mt-8">
-          <div class="logo-fade-gray overflow-hidden">
-            <ul class="flex w-max animate-marquee items-center group-hover:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-8" style={`animation-duration:${customerLogos.length * 3.5}s`}>
-              {[...customerLogos, ...customerLogos].map((l, i) => {
-                const copy = i >= customerLogos.length;
-                return (
-                  <li class:list={['flex shrink-0 items-center px-8', copy && 'motion-reduce:hidden']} aria-hidden={copy ? 'true' : undefined}>
-                    <img class="logo-img logo-gray w-auto" src={`/logos/customers/${l.file}.png`} alt={copy ? '' : l.name} style={`height:${l.h}px`} loading="lazy" decoding="async" />
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-          <div class="logo-fade-color pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden" aria-hidden="true">
-            <ul class="flex w-max animate-marquee items-center group-hover:[animation-play-state:paused]" style={`animation-duration:${customerLogos.length * 3.5}s`}>
-              {[...customerLogos, ...customerLogos].map((l) => (
-                <li class="flex shrink-0 items-center px-8">
-                  <img class="logo-img w-auto" src={`/logos/customers/${l.file}.png`} alt="" style={`height:${l.h}px`} loading="lazy" decoding="async" />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <LogoMarquee />
       </section>
 
       <!-- EXERCISE FLOOR -->
@@ -504,6 +425,10 @@ const scores = [
   /* Hero headline: Space Grotesk Medium lead-in, then "PROVE IT." in the stencil face with a lime-to-mint gradient. */
   h1 { font-size: clamp(2rem, 3.65vw, 3.25rem); font-weight: 500; letter-spacing: -0.027em; line-height: 1.28; }
   h1 .prove { display: block; margin-top: 0; font-family: 'Saira Stencil One', 'Inter Variable', sans-serif; font-weight: 400; font-size: clamp(3.5rem, 5.75vw, 5.125rem); letter-spacing: 0; line-height: 1.05; text-transform: uppercase; background: linear-gradient(100deg, #a2f900, #5adb78); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* Award pill above the headline (brought back from A); links to the award card in the proof section. */
+  .pill { display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.82rem; padding: 0.4rem 0.85rem; border: 1px solid var(--line-2); border-radius: 999px; color: var(--muted); margin-bottom: 1.75rem; }
+  .pill:hover { color: var(--text); border-color: var(--lime); }
+  .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
   .lede { font-size: 1.12rem; color: var(--muted); margin: 1.5rem 0 2.25rem; max-width: 34rem; }
   .hero-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
@@ -543,12 +468,7 @@ const scores = [
   /* Logos: white band under the hero. Grayscale and faded (the grey overlay) at the sides; a color copy
      shows only through a spotlight in the middle, so logos turn to color as they pass the center. */
   .logos { padding: 3.25rem 0 3.5rem; background: #fff; color: #56625a; }
-  .logo-img { max-width: 170px; }
-  .logo-gray { filter: grayscale(1) contrast(1.1); opacity: 0.6; }
   /* Complementary masks: gray at the sides, color in the middle; both edges fade to nothing. */
-  .logo-fade-gray  { mask-image: linear-gradient(to right, transparent, #000 6%, #000 34%, transparent 46%, transparent 54%, #000 66%, #000 94%, transparent); }
-  .logo-fade-color { mask-image: linear-gradient(to right, transparent 34%, #000 46%, #000 54%, transparent 66%); }
-  @media (prefers-reduced-motion: reduce) { .logo-fade-gray { mask-image: none; } }
 
   /* Sections */
   .sec { padding: 7rem 0; }
