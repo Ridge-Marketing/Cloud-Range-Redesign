@@ -12,3 +12,4 @@ They are placeholders for concept review; replace with Cloud Range photography o
 - `ops-floor.jpg`: 20180706 Mission Control Johnson Space Center.jpg (public domain, Wikimedia Commons: https://commons.wikimedia.org/wiki/File%3A20180706_Mission_Control_Johnson_Space_Center.jpg)
 - `partner-meeting.jpg`: business meeting around a tablet by Vitaly Gariev (Unsplash License, free to use: https://unsplash.com/photos/-_2itKTry9c)
 - `code-analyst.jpg`: person facing screens of code by charlesdeluvio (Unsplash License, free to use: https://unsplash.com/photos/pjAH2Ax4uWk)
+- `monitor-wall.jpg`: a man sitting in front of multiple monitors by Tasha Kostyuk (Unsplash License, free to use: https://unsplash.com/photos/TtMKq3lJm-U)
