@@ -1,0 +1,392 @@
+---
+// A v2 homepage hero: an isometric water-treatment plant in brand colors, drawn in SVG from simple
+// iso boxes and cylinders (the geometry is computed below, so shapes can be moved by grid units).
+// A 16s CSS loop tells a live-fire story: normal flow → an attacker reaches the SCADA HMI and the
+// safety PLC, chemical dosing spikes (alert) → the blue team contains it (orange) → back to normal.
+// All motion is CSS-only and stops under prefers-reduced-motion (the normal state shows).
+
+const S  = 9.6;  // px per grid unit
+const OX = 276;  // screen position of grid origin (0,0,0)
+const OY = 100;
+
+type Pt = [number, number, number?];
+
+const P = (x: number, y: number, z = 0): [number, number] => [OX + (x - y) * 0.866 * S, OY + (x + y) * 0.5 * S - z * S];
+const f = (n: number) => n.toFixed(1);
+const pts  = (arr: Pt[]) => arr.map(([x, y, z]) => P(x, y, z).map(f).join(',')).join(' ');
+const line = (arr: [number, number][], z = 0.15) => 'M' + arr.map(([x, y]) => P(x, y, z).map(f).join(' ')).join(' L');
+
+// Iso box: top plus the two visible faces (+x is the right face, +y the left face).
+const box = (x: number, y: number, z: number, w: number, d: number, h: number) => ({
+  top:   pts([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]]),
+  right: pts([[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]]),
+  left:  pts([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]]),
+});
+
+// Iso cylinder: body path plus the top ellipse.
+const cyl = (cx: number, cy: number, z: number, r: number, h: number) => {
+  const [X, Yb] = P(cx, cy, z);
+  const Yt = Yb - h * S;
+  const rx = 1.2247 * r * S;
+  const ry = 0.7071 * r * S;
+  return {
+    body: `M${f(X - rx)} ${f(Yt)} L${f(X - rx)} ${f(Yb)} A${f(rx)} ${f(ry)} 0 0 0 ${f(X + rx)} ${f(Yb)} L${f(X + rx)} ${f(Yt)} Z`,
+    x: f(X), yt: f(Yt), rx: f(rx), ry: f(ry),
+  };
+};
+
+// Windows on a face: on the left face (y fixed) or the right face (x fixed).
+const winL = (y: number, x0: number, x1: number, z0: number, z1: number) => pts([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]]);
+const winR = (x: number, y0: number, y1: number, z0: number, z1: number) => pts([[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]]);
+
+// Ground slab with a ring road.
+const slab     = box(0, 0, -1.6, 40, 32, 1.6);
+const yard     = pts([[3, 3, 0], [37, 3, 0], [37, 29, 0], [3, 29, 0]]);
+const roadLine = pts([[1.5, 1.5, 0], [38.5, 1.5, 0], [38.5, 30.5, 0], [1.5, 30.5, 0]]);
+
+// Structures.
+const intake      = cyl(10, 9, 0, 3.6, 9);
+const intakeWater = cyl(10, 9, 0, 3.45, 6.2);
+const pad         = box(20.5, 2.5, 0, 8.5, 5, 0.8);
+const dose        = [22.75, 26.75].map((cx) => ({ glass: cyl(cx, 5, 0.8, 1.7, 6), fluid: cyl(cx, 5, 0.8, 1.6, 4.2) }));
+const bldg        = box(27, 12, 0, 8, 7, 5);
+const roof        = box(29, 13.5, 5, 3, 2.5, 0.9);
+const bldgWinL    = [28, 30, 32].map((x) => winL(19, x, x + 1.3, 1.6, 3.4));
+const bldgWinR    = [13, 15.2, 17.4].map((y) => winR(35, y, y + 1.1, 1.6, 3.4));
+const plc         = box(18.5, 14.5, 0, 2.5, 2, 4);
+const plcLights   = [19, 19.75, 20.5].map((x) => P(x, 16.5, 2.9));
+
+const basin = (x: number, y: number, w: number, d: number, h: number) => {
+  const zt   = h + 0.9;
+  const rail = pts([[x, y + d, zt], [x + w, y + d, zt], [x + w, y, zt]]);
+  const postLines = [
+    ...Array.from({ length: Math.floor(w / 1.5) + 1 }, (_, i) => [P(x + i * 1.5, y + d, h), P(x + i * 1.5, y + d, zt)]),
+    ...Array.from({ length: Math.floor(d / 1.5) }, (_, i) => [P(x + w, y + i * 1.5, h), P(x + w, y + i * 1.5, zt)]),
+  ].map(([a, b]) => `M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])}`).join(' ');
+  return {
+    walls: box(x, y, 0, w, d, h),
+    water: pts([[x + 0.4, y + 0.4, h - 0.15], [x + w - 0.4, y + 0.4, h - 0.15], [x + w - 0.4, y + d - 0.4, h - 0.15], [x + 0.4, y + d - 0.4, h - 0.15]]),
+    rail, postLines,
+  };
+};
+const basin1 = basin(5, 17, 9, 6, 1.6);
+const basin2 = basin(18, 22, 9, 6, 1.6);
+const divider = line([[9.5, 17.4], [9.5, 22.6]], 1.6);
+
+const trees = [[30, 27.5], [33, 28], [31.5, 25], [34.5, 25], [3.2, 13.5], [4.8, 15]].map(([x, y]) => ({ trunk: [P(x, y, 0), P(x, y, 1.4)], top: P(x, y, 2.4) }));
+
+// Pipes: water (lime) and chemical feed (purple). Drawn under the structures they enter.
+const water = [
+  line([[0, 9], [6.4, 9]]),
+  line([[11, 12], [11, 17]]),
+  line([[14, 20], [16.5, 20], [16.5, 25], [18, 25]]),
+  line([[27, 24], [31, 24], [31, 19]]),
+  line([[35, 15.5], [40, 15.5]]),
+];
+const chem = line([[24.5, 7.5], [24.5, 11], [13.3, 11]]);
+
+// The attacker's route: in from the back-right edge, under the SCADA building, to the safety PLC
+// and on to the dosing pad.
+const attack = line([[40, 9], [31, 9], [31, 16], [20, 16], [20, 9.5], [23.5, 9.5], [23.5, 7.5]], 0.2);
+const entry  = P(40, 9, 0.2);
+const scadaC = P(31, 15.5, 5);
+
+// Pump badges with spinning fans.
+const pumps = [P(16.5, 22.5, 0.2), P(31, 21.5, 0.2), P(37.5, 15.5, 0.2), P(24.5, 9.25, 0.2)];
+
+// Reading cards (screen coordinates) and the point each one points at.
+const cards = [
+  { id: 'intake', x: 12,  y: 20,  n: '01', t: 'Intake',          to: P(7.5, 7, 9) },
+  { id: 'chem',   x: 458, y: 20,  n: '02', t: 'Chemical dosing', to: P(26.75, 5, 6.8) },
+  { id: 'scada',  x: 458, y: 392, n: '03', t: 'SCADA HMI',       to: P(35, 17, 3) },
+  { id: 'treat',  x: 12,  y: 362, n: '04', t: 'Treatment',       to: P(8, 23, 1.6) },
+];
+const CW = 150;
+const CH = 66;
+const leader = (c: typeof cards[number]) => {
+  const ax = c.x < 300 ? c.x + CW : c.x;
+  const ay = c.y + CH / 2;
+  return `M${ax} ${ay} L${f(c.to[0])} ${f(c.to[1])}`;
+};
+---
+<div class="plant" role="img" aria-label="Live-fire exercise on a water-treatment range: water flows from intake through treatment to distribution until an attacker reaches the SCADA HMI and the safety PLC and spikes chemical dosing; the blue team detects and contains it.">
+  <div class="plant-bar">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="mono">range / water-ops-01 · process view</span>
+    <span class="live mono"><b></b>LIVE</span>
+  </div>
+
+  <svg viewBox="0 0 620 470" class="plant-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="hp-glass" x1="0" x2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.04" />
+        <stop offset="0.35" stop-color="#fff" stop-opacity="0.16" />
+        <stop offset="1" stop-color="#fff" stop-opacity="0.03" />
+      </linearGradient>
+      <linearGradient id="hp-water" x1="0" x2="1">
+        <stop offset="0" stop-color="#4a9fc0" />
+        <stop offset="0.4" stop-color="#7bcae8" />
+        <stop offset="1" stop-color="#3a7f9c" />
+      </linearGradient>
+    </defs>
+
+    <!-- Ground -->
+    <polygon points={slab.left} class="slab-l" />
+    <polygon points={slab.right} class="slab-r" />
+    <polygon points={slab.top} class="slab-t" />
+    <polygon points={yard} class="yard" />
+    <polygon points={roadLine} class="road-line" />
+
+    <text x="192" y="138" class="edge-t" text-anchor="end">RAW WATER →</text>
+    <text x="494" y="360" class="edge-t">DISTRIBUTION →</text>
+
+    <!-- Pipes -->
+    {water.map((d) => <path d={d} class="pipe" />)}
+    <path d={chem} class="pipe" />
+    {water.map((d, i) => <path d={d} class="flow" style={`animation-delay: -${i * 0.4}s`} />)}
+    <path d={chem} class="flow chem" />
+
+    <!-- Attack route (hidden until the attack phase) -->
+    <path d={attack} class="atk" pathLength="100" />
+
+    <!-- Trees at the back -->
+    {trees.slice(4).map((t) => (
+      <g class="tree">
+        <path d={`M${f(t.trunk[0][0])} ${f(t.trunk[0][1])} L${f(t.trunk[1][0])} ${f(t.trunk[1][1])}`} />
+        <circle cx={f(t.top[0])} cy={f(t.top[1])} r="7" />
+        <circle cx={f(t.top[0] - 2)} cy={f(t.top[1] - 2)} r="3.5" class="hi" />
+      </g>
+    ))}
+
+    <!-- Intake tank -->
+    <path d={intakeWater.body} fill="url(#hp-water)" opacity="0.7" />
+    <ellipse cx={intakeWater.x} cy={intakeWater.yt} rx={intakeWater.rx} ry={intakeWater.ry} class="water-top" />
+    <path d={intake.body} class="glass" />
+    <ellipse cx={intake.x} cy={intake.yt} rx={intake.rx} ry={intake.ry} class="glass-top" />
+    <ellipse cx={intake.x} cy={intake.yt} rx={(+intake.rx * 0.35).toFixed(1)} ry={(+intake.ry * 0.35).toFixed(1)} class="hatch" />
+
+    <!-- Chemical dosing -->
+    <polygon points={pad.left} class="f-l" /><polygon points={pad.right} class="f-r" /><polygon points={pad.top} class="f-t" />
+    {dose.map((t) => (
+      <g>
+        <path d={t.fluid.body} fill="url(#hp-water)" opacity="0.7" />
+        <ellipse cx={t.fluid.x} cy={t.fluid.yt} rx={t.fluid.rx} ry={t.fluid.ry} class="water-top" />
+        <path d={t.glass.body} class="glass" />
+        <ellipse cx={t.glass.x} cy={t.glass.yt} rx={t.glass.rx} ry={t.glass.ry} class="glass-top" />
+      </g>
+    ))}
+
+    <!-- Basin 1 -->
+    <polygon points={basin1.walls.left} class="f-l" /><polygon points={basin1.walls.right} class="f-r" /><polygon points={basin1.walls.top} class="f-t" />
+    <polygon points={basin1.water} class="basin-water" />
+    <path d={divider} class="divider" />
+    <path d={basin1.postLines} class="rail" /><polyline points={basin1.rail} class="rail" />
+
+    <!-- Safety PLC -->
+    <polygon points={plc.left} class="f-l" /><polygon points={plc.right} class="f-r" /><polygon points={plc.top} class="f-t" />
+    {plcLights.map(([x, y], i) => <circle cx={f(x)} cy={f(y)} r="2.1" class="plc-l" style={`animation-delay: ${i * 0.08}s`} />)}
+
+    <!-- SCADA / control building -->
+    <polygon points={bldg.left} class="f-l" /><polygon points={bldg.right} class="f-r" /><polygon points={bldg.top} class="f-t b-top" />
+    {bldgWinL.map((p) => <polygon points={p} class="win" />)}
+    {bldgWinR.map((p) => <polygon points={p} class="win dim" />)}
+    <polygon points={roof.left} class="f-l" /><polygon points={roof.right} class="f-r" /><polygon points={roof.top} class="f-t" />
+    <g class="st-a"><ellipse cx={f(scadaC[0])} cy={f(scadaC[1])} rx="46" ry="26" class="ring" /></g>
+
+    <!-- Basin 2 -->
+    <polygon points={basin2.walls.left} class="f-l" /><polygon points={basin2.walls.right} class="f-r" /><polygon points={basin2.walls.top} class="f-t" />
+    <polygon points={basin2.water} class="basin-water" />
+    <path d={basin2.postLines} class="rail" /><polyline points={basin2.rail} class="rail" />
+
+    <!-- Trees at the front -->
+    {trees.slice(0, 4).map((t) => (
+      <g class="tree">
+        <path d={`M${f(t.trunk[0][0])} ${f(t.trunk[0][1])} L${f(t.trunk[1][0])} ${f(t.trunk[1][1])}`} />
+        <circle cx={f(t.top[0])} cy={f(t.top[1])} r="7" />
+        <circle cx={f(t.top[0] - 2)} cy={f(t.top[1] - 2)} r="3.5" class="hi" />
+      </g>
+    ))}
+
+    <!-- Pumps -->
+    {pumps.map(([x, y], i) => (
+      <g transform={`translate(${f(x)} ${f(y - 7)})`} class:list={['pump', i % 2 === 1 && 'purple']}>
+        <circle r="8.5" />
+        <g class="fan" style={`animation-duration: ${1.4 + i * 0.25}s`}>
+          {[0, 120, 240].map((a) => <ellipse cx="0" cy="-3.2" rx="1.9" ry="3.6" transform={`rotate(${a})`} />)}
+        </g>
+      </g>
+    ))}
+
+    <!-- Attacker entry tag -->
+    <g class="atk-tag" transform={`translate(${f(entry[0] - 4)} ${f(entry[1] - 30)})`}>
+      <rect x="-40" y="-11" width="80" height="17" rx="4" />
+      <text x="0" y="1" text-anchor="middle">ADVERSARY</text>
+    </g>
+
+    <!-- Cards -->
+    {cards.map((c) => <path d={leader(c)} class="leader" />)}
+    {cards.map((c) => <circle cx={f(c.to[0])} cy={f(c.to[1])} r="2.4" class="anchor" />)}
+    {cards.map((c) => (
+      <g transform={`translate(${c.x} ${c.y})`} class:list={['card', `card-${c.id}`]}>
+        <rect width={CW} height={CH} rx="6" class="c-bg" />
+        <rect width={CW} height={CH} rx="6" class:list={['c-b', (c.id === 'chem' || c.id === 'scada') && 'st-n']} />
+        {(c.id === 'chem' || c.id === 'scada') && <rect width={CW} height={CH} rx="6" class="c-b b-red st-a" />}
+        {(c.id === 'chem' || c.id === 'scada') && <rect width={CW} height={CH} rx="6" class="c-b b-amber st-c" />}
+        <text x="12" y="18" class="c-n">{c.n}</text>
+        <text x="30" y="18" class="c-t">{c.t.toUpperCase()}</text>
+        <circle cx={CW - 13} cy="15" r="2.8" class:list={['c-dot', (c.id === 'chem' || c.id === 'scada') && 'stateful']} />
+
+        {c.id === 'intake' && <g><text x="12" y="43" class="c-v">1,200<tspan class="c-u"> GPM</tspan></text><text x="12" y="57" class="c-s">Tank level 45.2 ft</text></g>}
+        {c.id === 'treat' && <g><text x="12" y="43" class="c-v">800<tspan class="c-u"> GPM</tspan></text><text x="12" y="57" class="c-s">Turbidity 0.3 NTU</text></g>}
+        {c.id === 'chem' && <>
+          <g class="st-n"><text x="12" y="43" class="c-v">2.0<tspan class="c-u"> ppm</tspan></text><text x="12" y="57" class="c-s">Setpoint 2.0 ppm</text></g>
+          <g class="st-a"><text x="12" y="43" class="c-v red">200.0<tspan class="c-u"> ppm</tspan></text><text x="12" y="57" class="c-s red">⚠ Setpoint overwritten</text></g>
+          <g class="st-c"><text x="12" y="43" class="c-v amber">2.0<tspan class="c-u"> ppm</tspan></text><text x="12" y="57" class="c-s amber">Contained · setpoint restored</text></g>
+        </>}
+        {c.id === 'scada' && <>
+          <g class="st-n"><text x="12" y="43" class="c-v">Nominal</text><text x="12" y="57" class="c-s">4 / 4 controllers healthy</text></g>
+          <g class="st-a"><text x="12" y="43" class="c-v red">Compromised</text><text x="12" y="57" class="c-s red">⚠ Unauthorized PLC write</text></g>
+          <g class="st-c"><text x="12" y="43" class="c-v amber">Isolated</text><text x="12" y="57" class="c-s amber">Blue team contained it</text></g>
+        </>}
+      </g>
+    ))}
+  </svg>
+
+  <div class="plant-foot mono">
+    <span><b class="sw flw"></b>Water flow</span>
+    <span><b class="sw chm"></b>Chemical feed</span>
+    <span><b class="sw atk"></b>Attack path</span>
+    <span><b class="sw cnt"></b>Contained</span>
+    <span class="count">4 controllers · 1 safety PLC</span>
+  </div>
+</div>
+
+<style>
+  .plant {
+    --t-line:  rgba(255, 255, 255, 0.14);
+    --t-text:  #eff3ef;
+    --t-muted: #8c988f;
+    --t-red:   #ff5d5d;
+    --t-amber: #ff8500;
+    --t-green: #9ad62a;
+    --t-purple: #b77bff;
+    --loop:    16s;
+    background: linear-gradient(180deg, #141a15, #0b0f0c);
+    border: 1px solid var(--t-line);
+    border-radius: var(--radius, 10px);
+    box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(132, 189, 0, 0.18), 0 0 80px -20px rgba(132, 189, 0, 0.35);
+    overflow: hidden;
+    color: var(--t-text);
+  }
+  .mono { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }
+  .plant-bar { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); color: var(--t-muted); }
+  .plant-bar .mono { font-size: 0.7rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #252c27; }
+  .live { margin-left: auto; color: var(--t-red); display: flex; align-items: center; gap: 6px; }
+  .live b { width: 7px; height: 7px; border-radius: 50%; background: var(--t-red); animation: blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  .plant-svg { display: block; width: 100%; height: auto; }
+
+  /* Ground */
+  .slab-t { fill: #0f1410; stroke: rgba(154, 214, 42, 0.22); stroke-width: 1; }
+  .slab-l { fill: #0a0d0b; }
+  .slab-r { fill: #070908; }
+  .yard { fill: #141b15; }
+  .road-line { fill: none; stroke: rgba(255, 255, 255, 0.13); stroke-width: 1; stroke-dasharray: 5 6; }
+  .edge-t { font: 600 8.5px 'JetBrains Mono Variable', monospace; letter-spacing: 0.18em; fill: var(--t-muted); }
+
+  /* Structures */
+  .f-t { fill: #2b342d; stroke: rgba(255, 255, 255, 0.08); stroke-width: 0.6; }
+  .f-l { fill: #1d241f; }
+  .f-r { fill: #161c18; }
+  .b-top { fill: #323c34; }
+  .win { fill: rgba(154, 214, 42, 0.55); }
+  .win.dim { fill: rgba(154, 214, 42, 0.3); }
+  .glass { fill: url(#hp-glass); stroke: rgba(255, 255, 255, 0.28); stroke-width: 0.8; }
+  .glass-top { fill: rgba(255, 255, 255, 0.05); stroke: rgba(255, 255, 255, 0.4); stroke-width: 0.8; }
+  .hatch { fill: rgba(255, 255, 255, 0.08); stroke: rgba(255, 255, 255, 0.25); stroke-width: 0.6; }
+  .water-top { fill: #a6dcf0; opacity: 0.85; }
+  .basin-water { fill: rgba(123, 202, 232, 0.45); stroke: rgba(123, 202, 232, 0.75); stroke-width: 0.6; }
+  .divider { stroke: #2b342d; stroke-width: 2.5; }
+  .rail { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.8; }
+  .tree path { stroke: #3a2f22; stroke-width: 2; }
+  .tree circle { fill: #3d6a12; }
+  .tree .hi { fill: #5c9418; }
+
+  /* Pipes: a dark casing and a glowing dashed flow on top */
+  .pipe { fill: none; stroke: #28322b; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+  .flow { fill: none; stroke: var(--t-green); stroke-width: 2.2; stroke-dasharray: 6 8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px rgba(154, 214, 42, 0.9)); animation: flow 1.2s linear infinite; }
+  .flow.chem { stroke: var(--t-purple); filter: drop-shadow(0 0 3px rgba(183, 123, 255, 0.9)); animation-duration: 1.8s; }
+  @keyframes flow { to { stroke-dashoffset: -14; } }
+
+  .pump circle { fill: #0e120f; stroke: var(--t-green); stroke-width: 1.2; }
+  .pump ellipse { fill: var(--t-green); }
+  .pump.purple circle { stroke: var(--t-purple); }
+  .pump.purple ellipse { fill: var(--t-purple); }
+  .fan { transform-box: fill-box; transform-origin: center; animation: spin 1.4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Cards */
+  .leader { fill: none; stroke: rgba(255, 255, 255, 0.25); stroke-width: 0.8; stroke-dasharray: 2 3; }
+  .anchor { fill: var(--t-green); }
+  .c-bg { fill: rgba(12, 16, 13, 0.92); }
+  .c-b { fill: none; stroke: rgba(154, 214, 42, 0.45); stroke-width: 1; }
+  .c-b.b-red { stroke: var(--t-red); }
+  .c-b.b-amber { stroke: var(--t-amber); }
+  .c-n { font: 500 8.5px 'JetBrains Mono Variable', monospace; fill: var(--t-muted); }
+  .c-t { font: 700 9px 'Inter Variable', sans-serif; letter-spacing: 0.08em; fill: var(--t-text); }
+  .c-v { font: 600 19px 'JetBrains Mono Variable', monospace; fill: var(--t-text); }
+  .c-u { font-size: 10px; font-weight: 500; fill: var(--t-muted); }
+  .c-s { font: 500 9px 'Inter Variable', sans-serif; fill: var(--t-muted); }
+  .red { fill: var(--t-red); }
+  .amber { fill: var(--t-amber); }
+  .c-dot { fill: var(--t-green); }
+
+  /* The 16s story loop: normal (0–47%), attack (48–74%), contained (75–95%), then normal again. */
+  .st-a, .st-c { opacity: 0; }
+  .st-n { animation: st-n var(--loop) infinite; }
+  .st-a { animation: st-a var(--loop) infinite; }
+  .st-c { animation: st-c var(--loop) infinite; }
+  @keyframes st-n { 0%, 47% { opacity: 1; } 48%, 95% { opacity: 0; } 97%, 100% { opacity: 1; } }
+  @keyframes st-a { 0%, 47% { opacity: 0; } 48%, 74% { opacity: 1; } 75%, 100% { opacity: 0; } }
+  @keyframes st-c { 0%, 74% { opacity: 0; } 75%, 94% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
+  .atk { fill: none; color: var(--t-red); stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 4px currentColor); animation: atk var(--loop) infinite; }
+  @keyframes atk {
+    0%       { stroke-dashoffset: 100; opacity: 1; color: #ff5d5d; }
+    40%      { stroke-dashoffset: 100; }
+    48%      { stroke-dashoffset: 0; }
+    74%      { color: #ff5d5d; }
+    76%      { color: #ff8500; }
+    93%      { opacity: 1; stroke-dashoffset: 0; color: #ff8500; }
+    97%, 100% { opacity: 0; stroke-dashoffset: 0; color: #ff8500; }
+  }
+  .atk-tag { opacity: 0; animation: tag var(--loop) infinite; }
+  .atk-tag rect { fill: #ff5d5d; }
+  .atk-tag text { font: 700 8px 'JetBrains Mono Variable', monospace; letter-spacing: 0.1em; fill: #1a0505; }
+  @keyframes tag { 0%, 39% { opacity: 0; } 41%, 74% { opacity: 1; } 76%, 100% { opacity: 0; } }
+
+  .ring { fill: none; stroke: var(--t-red); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: ring 1.6s ease-out infinite; }
+  @keyframes ring { from { opacity: 0.9; transform: scale(0.6); } to { opacity: 0; transform: scale(1.3); } }
+
+  .plc-l, .c-dot.stateful { animation: lamp var(--loop) infinite; }
+  @keyframes lamp { 0%, 47% { fill: #9ad62a; } 48%, 74% { fill: #ff5d5d; } 75%, 94% { fill: #ff8500; } 96%, 100% { fill: #9ad62a; } }
+
+  /* Footer legend */
+  .plant-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; padding: 0.75rem 1rem; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.66rem; color: var(--t-muted); }
+  .count { margin-left: auto; }
+  .sw { display: inline-block; width: 12px; height: 3px; margin-right: 0.45rem; vertical-align: 2px; border-radius: 2px; }
+  .sw.flw { background: var(--t-green); }
+  .sw.chm { background: var(--t-purple); }
+  .sw.atk { background: var(--t-red); }
+  .sw.cnt { background: var(--t-amber); }
+
+  @media (max-width: 640px) {
+    .count { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plant *, .plant *::before { animation: none !important; }
+  }
+</style>

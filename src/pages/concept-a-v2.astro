@@ -8,7 +8,7 @@ import Header from '../components/a/Header.astro';
 import Footer from '../components/a/Footer.astro';
 import Cta from '../components/a/Cta.astro';
 import Icon from '../components/Icon.astro';
-import HeroTopology from '../components/HeroTopology.astro';
+import HeroPlant    from '../components/a/HeroPlant.astro';
 import LogoMarquee from '../components/a/LogoMarquee.astro';
 import '../styles/concept-a.css';
 import '../styles/tailwind-a.css';
@@ -18,7 +18,6 @@ import {
   customers, quote, award, posts,
 } from '../data/site';
 
-import analystImg  from '../assets/photos/analyst-focus.jpg';
 import exerciseImg from '../assets/photos/analyst-floor.jpg';
 import floorImg    from '../assets/photos/eoc-floor.jpg';
 import gridImg     from '../assets/photos/grid-control-room.jpg';
@@ -78,10 +77,6 @@ const tactics = [
   { name: 'Impact',            state: 't-next' },
 ];
 
-const scores = [
-  { who: 'Blue Team · Human', kind: 'human', score: 87, delta: '+12' },
-  { who: 'SOC Agent · AI',    kind: 'ai',    score: 74, delta: '+5'  },
-];
 
 ---
 <Base title="Cloud Range — Concept A · Command">
@@ -105,28 +100,11 @@ const scores = [
             </div>
           </div>
 
+          <!-- Isometric water-treatment range: live flow, an attack, then containment (CSS-only loop) -->
           <div class="hero-vis">
-          <figure class="hero-photo duo duo-purple">
-            <Image src={analystImg} alt="Analyst concentrating on a monitor during an exercise" widths={[600, 900, 1200]} sizes="(max-width: 1080px) 100vw, 640px" loading="eager" />
-            <figcaption class="mono"><b></b>Blue team · exercise floor</figcaption>
-          </figure>
-
-          <!-- Range topology (client's Hero Graphic, restyled) + live scores -->
-          <div class="hero-card">
-            <HeroTopology />
-            <div class="score-chip" aria-label="Live exercise scores">
-              {scores.map((s) => (
-                <div class="score">
-                  <p class="mono label">{s.who}</p>
-                  <p class="num">{s.score}<small>/100</small></p>
-                  <div class:list={['meter', s.kind]}><span style={`width:${s.score}%`}></span></div>
-                </div>
-              ))}
-            </div>
-          </div>
+            <HeroPlant />
           </div>
         </div>
-
 
       </section>
 
@@ -421,6 +399,8 @@ const scores = [
   /* Hero */
   .hero { position: relative; overflow: hidden; padding: 5.5rem 0 6rem; }
   .hero::after { content: ''; position: absolute; width: 720px; height: 720px; right: -120px; top: -200px; background: radial-gradient(closest-side, rgba(132, 189, 0, 0.42), transparent); pointer-events: none; }
+  /* Purple glow in the bottom right corner, behind the plant graphic. */
+  .hero::before { content: ''; position: absolute; width: 820px; height: 820px; right: -260px; bottom: -380px; background: radial-gradient(closest-side, rgba(147, 0, 254, 0.5), transparent); pointer-events: none; }
   .hero-in { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1.15fr; gap: 3.5rem; align-items: center; }
   /* Hero headline: Space Grotesk Medium lead-in, then "PROVE IT." in the stencil face with a lime-to-mint gradient. */
   h1 { font-size: clamp(2rem, 3.65vw, 3.25rem); font-weight: 500; letter-spacing: -0.027em; line-height: 1.28; }
@@ -593,12 +573,6 @@ const scores = [
 
   .hero-in > * { min-width: 0; }
   .hero-vis { position: relative; }
-  .hero-photo { position: absolute; top: -48px; right: -56px; width: 70%; aspect-ratio: 4 / 3; border-radius: var(--radius); border: 1px solid var(--line-2); }
-  .hero-photo figcaption { position: absolute; z-index: 1; top: 14px; right: 14px; display: flex; align-items: center; gap: 6px; padding: 0.35rem 0.6rem; border-radius: 6px; background: rgba(7, 10, 8, 0.7); backdrop-filter: blur(6px); color: var(--text); font-size: 0.68rem; }
-  .hero-photo figcaption b { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 8px var(--lime); }
-  .hero-card { position: relative; z-index: 1; margin: 170px 40px 0 -24px; }
-  .score-chip { position: absolute; left: 0; top: -122px; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; width: 360px; padding: 1rem 1.1rem; background: rgba(14, 18, 15, 0.92); backdrop-filter: blur(10px); border: 1px solid var(--line-2); border-radius: var(--radius); box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.7); }
-  .score-chip .num { font-size: 1.5rem; }
 
   .floor { position: relative; min-height: 640px; display: grid; align-items: end; }
   .floor-img { position: absolute; inset: 0; }
@@ -670,9 +644,6 @@ const scores = [
   /* Responsive */
   @media (max-width: 1080px) {
     .hero-in, .split, .proof, .floor-in { grid-template-columns: 1fr; gap: 3rem; }
-    .hero-photo { position: relative; top: 0; right: 0; width: 100%; aspect-ratio: 16 / 9; }
-    .hero-card { margin: -80px 16px 0; }
-    .score-chip { left: 16px; top: -40px; }
     .chips { justify-items: start; }
     .chip.purple, .chip.green { margin: 0; }
     .bento { grid-template-columns: 1fr 1fr; }
@@ -688,8 +659,6 @@ const scores = [
     .feed li { grid-template-columns: 1fr auto; }
     .feed .t { display: none; }
     .feed .id { grid-column: 1 / -1; }
-    .hero-card { margin: -40px 0 0; }
-    .score-chip { position: static; width: auto; grid-template-columns: 1fr 1fr; margin-top: 0.75rem; }
     .floor-in { padding: 6rem 0 3rem; }
     .chip { min-width: 0; }
     .trace-foot { grid-template-columns: 1fr 1fr; }

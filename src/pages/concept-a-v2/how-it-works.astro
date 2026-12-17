@@ -14,8 +14,8 @@ import '../../styles/concept-a.css';
 import '../../styles/tailwind-a.css';
 import '../../styles/inner-a.css';
 import type { IconName } from '../../data/icons';
-import heroImg   from '../../assets/photos/monitor-wall.jpg';
-import bannerImg from '../../assets/photos/code-analyst.jpg';
+import HeroTopology from '../../components/HeroTopology.astro';
+import bannerImg    from '../../assets/photos/code-analyst.jpg';
 
 // Company: all eight of the live page's program blocks, rewritten. The platform chapters
 // below stick to what the platform itself does, so the two halves don't repeat each other.
@@ -135,7 +135,8 @@ const programs: { title: string; tag: string; body: string }[] = [
     <Header />
 
     <main>
-      <InnerHero crumbs={[{ label: 'Company', href: '#' }, { label: 'How it works' }]} image={heroImg} imgStyle="object-position: 50% 45%;">
+      <InnerHero crumbs={[{ label: 'Company', href: '#' }, { label: 'How it works' }]}>
+        <HeroTopology slot="graphic" />
         <h1>How Cloud Range <span class="hl">Works</span></h1>
         <p class="lede"><strong>Measurably improve your SOC and IR teams' performance.</strong> A successful cyber range program takes more than world-class technology. We build it, run it and grow it with you.</p>
         <div class="hero-ctas">
