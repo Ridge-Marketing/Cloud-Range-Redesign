@@ -1,0 +1,15 @@
+---
+// A v2 white customer logo band: caption plus the marquee. Its own section, so the next section's
+// corner cut uses --prev: #fff (see src/styles/inner-a.css).
+import LogoMarquee from './LogoMarquee.astro';
+---
+<section class="logos" aria-label="Customers">
+  <div class="wrap">
+    <p class="mono center">The world's most advanced SOCs depend on Cloud Range</p>
+  </div>
+  <LogoMarquee />
+</section>
+
+<style>
+  .logos { padding: 3.25rem 0 3.5rem; background: #fff; color: #56625a; }
+</style>

@@ -1,0 +1,352 @@
+---
+// How Cloud Range Works (A v2). Consolidated from three mockup options. The live page
+// (cloudrangecyber.com/how-cloud-range-works) mixes company and product content; this version
+// splits them: the top half is Cloud Range as a company (the program and how we work with you),
+// a statement band hands off, and the bottom half is the product in one organized flow
+// (the platform in four chapters with a sticky index, then the ways to engage).
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/a/Header.astro';
+import Footer from '../../components/a/Footer.astro';
+import Icon from '../../components/Icon.astro';
+import InnerHero from '../../components/a/InnerHero.astro';
+import '../../styles/concept-a.css';
+import '../../styles/tailwind-a.css';
+import '../../styles/inner-a.css';
+import type { IconName } from '../../data/icons';
+import heroImg   from '../../assets/photos/analyst-floor.jpg';
+import bannerImg from '../../assets/photos/code-analyst.jpg';
+
+// Company: all eight of the live page's program blocks, rewritten. The platform chapters
+// below stick to what the platform itself does, so the two halves don't repeat each other.
+const program: { icon: IconName; title: string; lead: string; points: string[]; note?: string }[] = [
+  {
+    icon:   'crosshairs-light',
+    title:  'Content design',
+    lead:   'Scenarios built for the threats you face.',
+    points: ['A catalog of out-of-the-box attack simulations', 'Scenario design and customization', 'Industry-specific scenario planning', 'Optional Tabletop 2.0 planning for executives'],
+    note:   'Content stays current as the threat landscape changes.',
+  },
+  {
+    icon:   'clone-light',
+    title:  'Curriculum development',
+    lead:   'A plan built around your team.',
+    points: ['Team and individual skills assessments to start', 'Adjustments as your team progresses', 'Recommendations across the employee lifecycle', 'Scheduled reviews of content and scenarios'],
+    note:   'Your leaders focus on security, not on running training.',
+  },
+  {
+    icon:   'chess-knight-light',
+    title:  'Phased approach',
+    lead:   'Grow the program at your own pace.',
+    points: ['Investment that scales with utilization', 'As much or as little Cloud Range involvement as you need', 'Bring your own instructors as the range grows, or keep ours'],
+  },
+  {
+    icon:   'graduation-cap-light',
+    title:  'Instruction and administration',
+    lead:   'Taught by us, by you, or both.',
+    points: ['Cloud Range professional instructors', 'Self-service with your own instructors', 'Train-the-trainer', 'Onsite or remote', 'Self-guided open range time'],
+  },
+  {
+    icon:   'trophy-star-light',
+    title:  'Trainee development',
+    lead:   'People who grow on the job.',
+    points: ['Personalized assessments after each session', 'Skill enhancement recommendations', 'Soft skills training and assessment', 'New roles and challenges in every session', 'Team and individual progress tracking'],
+    note:   'Higher skills, satisfaction, confidence and retention.',
+  },
+  {
+    icon:   'server-light',
+    title:  'Custom environments',
+    lead:   'Train on the tools you use every day.',
+    points: ['Your industry-leading security tools, integrated into the range', 'SIEMs, firewalls and other SOC tools from leading manufacturers'],
+    note:   'Add integrations as more people and teams join.',
+  },
+  {
+    icon:   'globe-light',
+    title:  'Global access',
+    lead:   'Train from anywhere, with nothing to install.',
+    points: ['Private access from anywhere in the world', 'A segregated network for every customer', 'No physical infrastructure or servers', 'Trainees join group sessions from wherever they are'],
+  },
+  {
+    icon:   'gauge-high-light',
+    title:  'Flexible subscription options',
+    lead:   'Pay for the range time you use.',
+    points: ['Subscriptions based on utilization or time', 'Unlimited, year-round range use', 'Practice sessions between programs'],
+    note:   'Phased planning keeps the initial investment low.',
+  },
+];
+
+// Product: the platform, in four chapters.
+const chapters: { id: string; k: string; title: string; body: string; points: { t: string; d: string }[] }[] = [
+  {
+    id:     'environment',
+    k:      'The environment',
+    title:  'A replica of the network you defend',
+    body:   'Multi-segment virtual replicas of enterprise IT and OT networks, built around the tools your analysts use every day.',
+    points: [
+      { t: 'Network replicas',          d: 'Application, database and email servers, switches, routers and PLCs.' },
+      { t: 'Licensed tools included',   d: 'Commercial SIEMs, firewalls, IDS, endpoint and analysis tools come with the range.' },
+      { t: 'ICS/OT package',            d: 'An emulated industrial control network for critical infrastructure teams.' },
+    ],
+  },
+  {
+    id:     'attacks',
+    k:      'The attacks',
+    title:  'Real attacks, at every level',
+    body:   'Every program includes multiple live attack simulations, kept current and graded by difficulty.',
+    points: [
+      { t: 'Unlimited attack missions', d: 'Run as many live attacks as your program needs.' },
+      { t: 'Graded by difficulty',      d: 'From first-week analysts to senior responders.' },
+      { t: 'Randomized attacks',        d: 'Scenarios that change, like the threats your team faces.' },
+    ],
+  },
+  {
+    id:     'instruction',
+    k:      'The instruction',
+    title:  'Trainers who see every move',
+    body:   'Our trainers, the Attackmasters, watch every trainee screen from one view and shape the session as it happens.',
+    points: [
+      { t: 'Every screen, one view',    d: 'Watch each trainee work in real time.' },
+      { t: 'Live control',              d: 'Configure the scenario or step in on a workstation mid-session.' },
+      { t: 'Message and mark',          d: 'Message one trainee or the team, and mark moments for the debrief.' },
+    ],
+  },
+  {
+    id:     'results',
+    k:      'The results',
+    title:  'Proof your team is getting better',
+    body:   'Every session is recorded, from screens and events to goals and trainer comments, and turned into a plan.',
+    points: [
+      { t: 'Full debriefs',             d: 'Fast-forward to the moments that mattered, with the trainer’s notes on the timeline.' },
+      { t: 'Automatic grading',         d: 'Trainees are evaluated and scored on every session.' },
+      { t: 'Everything recorded',       d: 'Screens, events, goals and trainer comments, kept for review.' },
+    ],
+  },
+];
+
+// Product: the solution options (the live page's "Flexible Access Options").
+const programs: { title: string; tag: string; body: string }[] = [
+  { title: 'FlexRange™', tag: 'Readiness programs',   body: 'A subscription sized to your range utilization or time, with phased planning to keep the initial investment low.' },
+  { title: 'Range365™',  tag: 'Hosted cyber ranges',  body: 'Unlimited use of your own range, all year, for teams that train continuously.' },
+  { title: 'OpenRange',  tag: 'Practice sessions',    body: 'Self-guided practice time on the range between instructor-led sessions.' },
+];
+---
+<Base title="How Cloud Range Works — Cloud Range" description="How Cloud Range builds and runs a cyber range program with your team, and what's inside the platform.">
+  <div class="a">
+    <Header />
+
+    <main>
+      <InnerHero crumbs={[{ label: 'Company', href: '#' }, { label: 'How it works' }]} image={heroImg} imgStyle="object-position: 50% 45%;">
+        <h1>How Cloud Range <span class="hl">Works</span></h1>
+        <p class="lede"><strong>Measurably improve your SOC and IR teams' performance.</strong> A successful cyber range program takes more than world-class technology. We build it, run it and grow it with you.</p>
+        <div class="hero-ctas">
+          <a href="#demo" class="btn btn-purple btn-lg">Get a demo</a>
+          <a href="#platform" class="btn btn-ghost btn-lg">Inside the platform</a>
+        </div>
+      </InnerHero>
+
+      <!-- COMPANY: the program -->
+      <section class="light sec" id="approach" aria-labelledby="approach-h">
+        <div class="wrap">
+          <div class="head">
+            <h2 id="approach-h">A range program, not just a range</h2>
+            <p class="sub">A successful cyber range program takes more than world-class technology. Cloud Range exists to make sure every customer and partner builds and keeps one.</p>
+          </div>
+          <div class="expand-row">
+            <input type="checkbox" id="pb-all" class="sr-only" />
+            <label for="pb-all" class="expand-btn"><span class="ex-open">Expand all</span><span class="ex-close">Collapse all</span></label>
+          </div>
+          <div class="prog-grid">
+            {program.map((b, i) => (
+              <article class="pblock">
+                <p class="pblock-meta"><span class="pblock-ic"><Icon name={b.icon} size="1.2rem" /></span><span class="mono pblock-n">{String(i + 1).padStart(2, '0')}</span></p>
+                <div>
+                  <h3>{b.title}</h3>
+                  <p class="pblock-lead">{b.lead}</p>
+                  <input type="checkbox" id={`pb-${i}`} class="pb-toggle sr-only" />
+                  <label for={`pb-${i}`} class="pb-sum">How it works</label>
+                  <div class="pb-body">
+                    <ul>{b.points.map((pt) => <li>{pt}</li>)}</ul>
+                    {b.note && <p class="pblock-note">{b.note}</p>}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Hand-off from company to product -->
+      <section class="banner" aria-label="Why a cyber range">
+        <Image src={bannerImg} alt="" class="banner-img" widths={[800, 1400, 2000]} sizes="100vw" />
+        <div class="wrap banner-in">
+          <p class="banner-t">A cyber range isn't a luxury anymore. <span class="hl">It's a necessity</span></p>
+          <p class="banner-s">Security professionals who practice detection, investigation and response in a protected, live-fire environment are better prepared for real attacks.</p>
+        </div>
+      </section>
+
+      <!-- PRODUCT: the platform, four chapters with a sticky index -->
+      <section class="light sec" id="platform" aria-labelledby="platform-h">
+        <div class="wrap plat">
+          <aside class="plat-side">
+            <p class="eyebrow mono">Inside the platform</p>
+            <h2 id="platform-h">Everything your team trains on</h2>
+            <ol class="plat-nav">
+              {chapters.map((c, i) => (
+                <li><a href={`#${c.id}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span> {c.k}</a></li>
+              ))}
+            </ol>
+          </aside>
+          <div class="plat-main">
+            {chapters.map((c, i) => (
+              <article class="chap" id={c.id}>
+                <p class="chap-k mono"><span class="chap-n">{String(i + 1).padStart(2, '0')}</span> {c.k}</p>
+                <h3>{c.title}</h3>
+                <p class="chap-body">{c.body}</p>
+                <dl class="chap-pts">
+                  {c.points.map((pt) => (
+                    <div><dt>{pt.t}</dt><dd>{pt.d}</dd></div>
+                  ))}
+                </dl>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCT: ways to engage -->
+      <section class="sec engage" id="demo" aria-labelledby="engage-h">
+        <div class="wrap">
+          <div class="head">
+            <h2 id="engage-h">Give your team a home <span class="hl">on the range</span></h2>
+            <p class="sub">A safe place for your analysts to sharpen their skills against custom or randomized attacks, on a subscription program sized to your team.</p>
+          </div>
+          <div class="progs">
+            {programs.map((p) => (
+              <a href="#" class="prog">
+                <h3>{p.title}</h3>
+                <p class="prog-tag mono">{p.tag}</p>
+                <p>{p.body}</p>
+                <span class="more">Learn more <Icon name="arrow-right" size={13} /></span>
+              </a>
+            ))}
+          </div>
+          <div class="explore">
+            <a href="/get-a-demo" class="btn btn-brand btn-lg">Get a demo</a>
+            <a href="#" class="btn btn-ghost btn-lg">Explore our solutions</a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  .sec { padding: clamp(4.5rem, 7vw, 7rem) 0; }
+  .head { max-width: 46rem; margin-bottom: clamp(2.5rem, 4vw, 3.5rem); }
+  .eyebrow { color: #6b17c2; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; }
+  .head h2, .plat-side h2 { margin-top: 0.75rem; font-size: clamp(2rem, 3.4vw, 2.75rem); }
+  .head h2:first-child { margin-top: 0; }
+  .sub { margin-top: 1rem; font-size: 1.1rem; line-height: 1.7; color: #3d443f; }
+
+  /* Program blocks: 2x2 cards, icon left. */
+  .prog-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  /* Matches the homepage platform cards (dark tokens hard-coded: .light redefines --bg-2 and --line). */
+  .pblock { display: grid; grid-template-rows: auto 1fr; gap: 1.1rem; padding: 1.75rem 1.5rem 1.9rem; background: #0e120f; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius); transition: border-color 0.2s, transform 0.2s; }
+  .pblock:hover { border-color: rgba(154, 214, 42, 0.55); transform: translateY(-2px); }
+  .pblock-meta { display: flex; justify-content: space-between; align-items: center; }
+  .pblock-n { font-size: 0.85rem; color: #97a39b; }
+  .pblock > div { display: flex; flex-direction: column; }
+  .pblock-ic { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: #9ad62a; background: rgba(132, 189, 0, 0.1); border: 1px solid rgba(154, 214, 42, 0.35); transition: color 0.2s, background 0.2s; }
+  .pblock:hover .pblock-ic { color: #0b1402; background: #9ad62a; }
+  .pblock h3 { font-size: 1.3rem; line-height: 1.2; color: #eff3ef; }
+  .pblock-lead { margin: 0.35rem 0 1.1rem; font-size: 0.92rem; font-weight: 500; color: #9ad62a; }
+  /* CSS-only toggles: each card has a hidden checkbox + label; "Expand all" opens every card via :has(). */
+  .expand-row { display: flex; justify-content: flex-end; margin: -1.5rem 0 1rem; }
+  .expand-btn { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: #3d443f; }
+  .expand-btn::after { content: '+'; font-size: 1.1rem; font-weight: 400; line-height: 1; color: #4c8a00; }
+  .expand-btn:hover { color: #1f2420; }
+  .ex-close { display: none; }
+  #pb-all:checked + .expand-btn .ex-open { display: none; }
+  #pb-all:checked + .expand-btn .ex-close { display: inline; }
+  #pb-all:checked + .expand-btn::after { content: '\2212'; }
+  .pb-sum { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.12); cursor: pointer; font-size: 0.85rem; font-weight: 600; color: #eff3ef; }
+  .pb-sum::after { content: '+'; font-size: 1.2rem; font-weight: 400; line-height: 1; color: #9ad62a; }
+  .pb-sum:hover { color: #fff; }
+  .pb-body { display: none; }
+  .pb-toggle:checked ~ .pb-body, #approach:has(#pb-all:checked) .pb-body { display: block; }
+  .pb-toggle:checked + .pb-sum::after, #approach:has(#pb-all:checked) .pb-sum::after { content: '\2212'; }
+  .pb-toggle:focus-visible + .pb-sum { outline: 2px solid #c08bff; outline-offset: 3px; }
+  #pb-all:focus-visible + .expand-btn { outline: 2px solid #7a1fd6; outline-offset: 3px; }
+  .pblock ul { display: grid; gap: 0.45rem; margin: 0.9rem 0 0; padding: 0; list-style: none; font-size: 0.84rem; line-height: 1.45; color: #97a39b; }
+  .pblock li { position: relative; padding-left: 1rem; }
+  .pblock li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 5px; height: 5px; background: var(--green); }
+  .pblock-note { margin-top: 0.9rem; font-size: 0.82rem; font-weight: 600; color: #9ad62a; }
+
+  /* Statement banner */
+  .banner { position: relative; overflow: hidden; padding: clamp(5rem, 9vw, 8rem) 0; background: #1a0633; }
+  .banner :global(.banner-img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(0.55); opacity: 0.55; }
+  .banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 0, 24, 0.85), rgba(147, 0, 254, 0.35)); }
+  .banner-in { position: relative; z-index: 1; max-width: 52rem; margin-inline: auto; text-align: center; }
+  .banner-t { font: 600 clamp(2rem, 4vw, 3.25rem)/1.1 'Space Grotesk Variable', sans-serif; letter-spacing: -0.02em; }
+  .banner-t .hl { display: block; margin-top: 0.4rem; font-family: 'Saira Stencil One', sans-serif; font-weight: 400; letter-spacing: 0; text-transform: uppercase; background: linear-gradient(100deg, #a2f900, #5adb78); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .banner-s { max-width: 36rem; margin: 1.5rem auto 0; font-size: 1.1rem; color: #cfc4e0; }
+  /* No corner cut above or below the necessity banner. */
+  main > .banner::before, main > .banner::after,
+  main > .banner + section::before, main > .banner + section::after { display: none; }
+
+  /* Platform: sticky index + four chapters */
+  .plat { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .plat-side { position: sticky; top: 100px; }
+  .plat-nav { display: grid; margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .plat-nav li { border-bottom: 1px solid var(--line); }
+  .plat-nav a { display: flex; gap: 0.9rem; padding: 0.85rem 0; font-weight: 600; color: #3d443f; }
+  .plat-nav .mono { color: #4c8a00; }
+  .plat-nav a:hover { color: #7a1fd6; }
+  .plat-main { display: grid; gap: 1.25rem; }
+  .chap { scroll-margin-top: 100px; padding: 2.25rem 2.25rem 2rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 20px 40px -28px rgba(15, 35, 10, 0.25); }
+  .chap-n { color: #4c8a00; }
+  .chap-k { display: inline-flex; align-items: center; gap: 0.6rem; color: #6b17c2; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; }
+  .chap h3 { margin-top: 0.75rem; font-size: clamp(1.5rem, 2.4vw, 1.9rem); color: #1f2420; }
+  .chap-body { margin-top: 0.6rem; font-size: 1.02rem; line-height: 1.65; color: #3d443f; }
+  .chap-pts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1.5rem; margin: 1.75rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .chap-pts dt { font-weight: 700; font-size: 0.95rem; color: #1f2420; }
+  .chap-pts dt::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 0.5rem; vertical-align: 0.15em; background: var(--green); }
+  .chap-pts dd { margin: 0.35rem 0 0; font-size: 0.88rem; line-height: 1.55; color: #56625a; }
+
+  /* Ways to engage (dark) */
+  /* Last section before the footer (this page has no pre-footer CTA): black with a purple glow. */
+  .engage { background: radial-gradient(ellipse 55% 40% at 50% 112%, rgba(147, 0, 254, 0.42), transparent), #070a08; }
+  .engage .head { margin-inline: auto; text-align: center; }
+  .engage h2 { margin-top: 0; }
+  .engage .sub { max-width: 40rem; margin-inline: auto; color: var(--muted); }
+  .engage .hl { white-space: nowrap; font-family: 'Saira Stencil One', sans-serif; font-weight: 400; letter-spacing: 0; text-transform: uppercase; background: linear-gradient(100deg, #a2f900, #5adb78); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .progs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem 3rem; }
+  .prog { display: grid; grid-template-rows: auto auto 1fr auto; gap: 0.55rem; padding: 0; color: inherit; text-align: center; justify-items: center; }
+  .prog h3 { font-size: 1.35rem; line-height: 1.25; }
+  .prog .prog-tag { margin-top: -0.2rem; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; color: var(--green); }
+  .prog p { font-size: 0.92rem; line-height: 1.55; color: var(--muted); }
+  .more { display: inline-flex; justify-self: center; align-items: center; gap: 0.4rem; margin-top: 0.75rem; font-size: 0.88rem; font-weight: 700; color: #c08bff; }
+  .more :global(svg) { transition: transform 0.2s; }
+  .prog:hover .more :global(svg) { transform: translateX(4px); }
+  .explore { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: clamp(2.5rem, 4vw, 3.5rem); }
+
+  @media (max-width: 1100px) {
+    .progs, .prog-grid { grid-template-columns: repeat(2, 1fr); }
+    .plat { grid-template-columns: 1fr; }
+    .plat-side { position: static; }
+    .plat-nav { display: none; }
+  }
+  @media (max-width: 700px) {
+    .prog-grid, .progs, .chap-pts { grid-template-columns: 1fr; }
+    .pblock { padding: 1.6rem 1.25rem; gap: 1rem; }
+    .chap { padding: 1.75rem 1.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pblock, .pblock-ic { transition: none; }
+    .pblock:hover { transform: none; }
+    .more :global(svg) { transition: none; }
+  }
+</style>
