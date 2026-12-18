@@ -1,20 +1,20 @@
 ---
 // Floating switcher for review sessions only — not part of any design.
+// Now only about A v2: one link per A v2 page. Other concepts are still on the hub ("All concepts").
 const concepts = [
-  { href: '/concept-a',         label: 'A · In brand' },
-  { href: '/concept-a-v2',      label: 'A v2' },
-  { href: '/concept-a-v2/news', label: 'A-Blog' },
-  { href: '/concept-b',         label: 'B · Serif' },
-  { href: '/concept-c',         label: 'C · Out there' },
+  { href: '/concept-a-v2',                   label: 'Homepage' },
+  { href: '/concept-a-v2/news',              label: 'Blog Index' },
+  { href: '/concept-a-v2/how-it-works',      label: 'How It Works' },
+  { href: '/concept-a-v2/become-a-partner',  label: 'Partner' },
 ];
 
 const current = Astro.url.pathname.replace(/\/$/, '');
-// Mark the most specific match, so blog pages light up Blog, not A v2.
+// Mark the most specific match, so blog pages light up Blog Index, not Homepage.
 const active  = concepts
   .filter((c) => current === c.href || current.startsWith(`${c.href}/`))
   .sort((x, y) => y.href.length - x.href.length)[0]?.href;
 ---
-<nav class="concept-bar" aria-label="Design concepts">
+<nav class="concept-bar" aria-label="A v2 pages">
   <a href="/" class="all">All concepts</a>
   {concepts.map((c) => (
     <a href={c.href} aria-current={c.href === active ? 'page' : undefined}>{c.label}</a>

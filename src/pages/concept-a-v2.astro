@@ -587,6 +587,8 @@ const tactics = [
 
   .hero-in > * { min-width: 0; }
   .hero-vis { position: relative; }
+  /* The plant graphic runs at 80% of its column, centered. */
+  @media (min-width: 1081px) { .hero-vis { width: 80%; justify-self: center; } }
   /* Score callout: sits in the panel's title bar between "process view" and LIVE, straddling the top edge. */
   .score-chip { position: absolute; z-index: 2; top: -28px; right: 70px; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; width: 180px; padding: 0.55rem 0.7rem 0.35rem; background: rgba(14, 18, 15, 0.94); backdrop-filter: blur(10px); border: 1px solid var(--line-2); border-radius: var(--radius); box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.75); }
   .score-chip .label { font-size: 0.55rem; color: var(--muted); white-space: nowrap; }

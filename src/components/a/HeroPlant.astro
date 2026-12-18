@@ -1,9 +1,15 @@
 ---
-// A v2 homepage hero: an isometric water-treatment plant in brand colors, drawn in SVG from simple
-// iso boxes and cylinders (the geometry is computed below, so shapes can be moved by grid units).
-// A 16s CSS loop tells a live-fire story: normal flow → an attacker reaches the SCADA HMI and the
-// safety PLC, chemical dosing spikes (alert) → the blue team contains it (orange) → back to normal.
-// All motion is CSS-only and stops under prefers-reduced-motion (the normal state shows).
+import Icon from '../Icon.astro';
+// A v2 homepage hero: two isometric "ranges" in one console frame, drawn in SVG from computed iso
+// boxes and cylinders (shapes move by grid units). The frame, ground slab, legend layout and cards
+// stay put; the scenes crossfade on a 10s loop:
+//   0–5s   water-treatment plant: normal flow → attacker reaches the SCADA HMI and safety PLC,
+//          chemical dosing spikes (red) → blue team contains it (orange)
+//   5–10s  hospital cutaway: an ambulance pulls into the ER bay and drives off → ransomware hits
+//          the EHR servers and the ER goes on diversion (red) → contained and restored (orange)
+// Each scene's story runs on the same 5s keyframes (st-n / st-a / st-c); the scene layers fade on
+// a 10s cycle. CSS animation, plus a tiny script for the industry switcher (it seeks the animations
+// to the chosen scene); under prefers-reduced-motion the switcher picks which still scene shows.
 
 const S  = 9.6;  // px per grid unit
 const OX = 276;  // screen position of grid origin (0,0,0)
@@ -15,6 +21,7 @@ const P = (x: number, y: number, z = 0): [number, number] => [OX + (x - y) * 0.8
 const f = (n: number) => n.toFixed(1);
 const pts  = (arr: Pt[]) => arr.map(([x, y, z]) => P(x, y, z).map(f).join(',')).join(' ');
 const line = (arr: [number, number][], z = 0.15) => 'M' + arr.map(([x, y]) => P(x, y, z).map(f).join(' ')).join(' L');
+const seg  = (a: [number, number], b: [number, number]) => `M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])}`;
 
 // Iso box: top plus the two visible faces (+x is the right face, +y the left face).
 const box = (x: number, y: number, z: number, w: number, d: number, h: number) => ({
@@ -35,16 +42,20 @@ const cyl = (cx: number, cy: number, z: number, r: number, h: number) => {
   };
 };
 
-// Windows on a face: on the left face (y fixed) or the right face (x fixed).
+// Rectangles on a face: on the left face (y fixed) or the right face (x fixed).
 const winL = (y: number, x0: number, x1: number, z0: number, z1: number) => pts([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]]);
 const winR = (x: number, y0: number, y1: number, z0: number, z1: number) => pts([[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]]);
 
-// Ground slab with a ring road.
+const range = (from: number, to: number, step: number) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+
+const tree = (x: number, y: number) => ({ trunk: seg(P(x, y, 0), P(x, y, 1.4)), top: P(x, y, 2.4) });
+
+// Ground slab with a ring road (shared by both scenes).
 const slab     = box(0, 0, -1.6, 40, 32, 1.6);
 const yard     = pts([[3, 3, 0], [37, 3, 0], [37, 29, 0], [3, 29, 0]]);
 const roadLine = pts([[1.5, 1.5, 0], [38.5, 1.5, 0], [38.5, 30.5, 0], [1.5, 30.5, 0]]);
 
-// Structures.
+// ── Scene A: water treatment ────────────────────────────────────────────────
 const intake      = cyl(10, 9, 0, 3.6, 9);
 const intakeWater = cyl(10, 9, 0, 3.45, 6.2);
 const pad         = box(20.5, 2.5, 0, 8.5, 5, 0.8);
@@ -60,64 +71,239 @@ const basin = (x: number, y: number, w: number, d: number, h: number) => {
   const zt   = h + 0.9;
   const rail = pts([[x, y + d, zt], [x + w, y + d, zt], [x + w, y, zt]]);
   const postLines = [
-    ...Array.from({ length: Math.floor(w / 1.5) + 1 }, (_, i) => [P(x + i * 1.5, y + d, h), P(x + i * 1.5, y + d, zt)]),
-    ...Array.from({ length: Math.floor(d / 1.5) }, (_, i) => [P(x + w, y + i * 1.5, h), P(x + w, y + i * 1.5, zt)]),
-  ].map(([a, b]) => `M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])}`).join(' ');
+    ...Array.from({ length: Math.floor(w / 1.5) + 1 }, (_, i) => seg(P(x + i * 1.5, y + d, h), P(x + i * 1.5, y + d, zt))),
+    ...Array.from({ length: Math.floor(d / 1.5) }, (_, i) => seg(P(x + w, y + i * 1.5, h), P(x + w, y + i * 1.5, zt))),
+  ].join(' ');
   return {
     walls: box(x, y, 0, w, d, h),
     water: pts([[x + 0.4, y + 0.4, h - 0.15], [x + w - 0.4, y + 0.4, h - 0.15], [x + w - 0.4, y + d - 0.4, h - 0.15], [x + 0.4, y + d - 0.4, h - 0.15]]),
     rail, postLines,
   };
 };
-const basin1 = basin(5, 17, 9, 6, 1.6);
-const basin2 = basin(18, 22, 9, 6, 1.6);
+const basin1  = basin(5, 17, 9, 6, 1.6);
+const basin2  = basin(18, 22, 9, 6, 1.6);
 const divider = line([[9.5, 17.4], [9.5, 22.6]], 1.6);
+const treesA  = [[30, 27.5], [33, 28], [31.5, 25], [34.5, 25], [3.2, 13.5], [4.8, 15]].map(([x, y]) => tree(x, y));
 
-const trees = [[30, 27.5], [33, 28], [31.5, 25], [34.5, 25], [3.2, 13.5], [4.8, 15]].map(([x, y]) => ({ trunk: [P(x, y, 0), P(x, y, 1.4)], top: P(x, y, 2.4) }));
-
-// Pipes: water (lime) and chemical feed (purple). Drawn under the structures they enter.
-const water = [
+const waterPipes = [
   line([[0, 9], [6.4, 9]]),
   line([[11, 12], [11, 17]]),
   line([[14, 20], [16.5, 20], [16.5, 25], [18, 25]]),
   line([[27, 24], [31, 24], [31, 19]]),
   line([[35, 15.5], [40, 15.5]]),
 ];
-const chem = line([[24.5, 7.5], [24.5, 11], [13.3, 11]]);
+const chemPipe = line([[24.5, 7.5], [24.5, 11], [13.3, 11]]);
+const attackA  = line([[40, 9], [31, 9], [31, 16], [20, 16], [20, 9.5], [23.5, 9.5], [23.5, 7.5]], 0.2);
+const entryA   = P(40, 9, 0.2);
+const ringA    = P(31, 15.5, 5);
+const pumps    = [P(16.5, 22.5, 0.15), P(31, 21.5, 0.15), P(37.5, 15.5, 0.15), P(11, 14.8, 0.15)];  // on the pipe centerlines, where they show
 
-// The attacker's route: in from the back-right edge, under the SCADA building, to the safety PLC
-// and on to the dosing pad.
-const attack = line([[40, 9], [31, 9], [31, 16], [20, 16], [20, 9.5], [23.5, 9.5], [23.5, 7.5]], 0.2);
-const entry  = P(40, 9, 0.2);
-const scadaC = P(31, 15.5, 5);
+// ── Scene B: hospital tower + exploded floor ────────────────────────────
+// A six-floor tower stands at the front left. Its wing to the right is cut open at floor 3: floors
+// is pulled out of the tower (its band keeps its windows, outlined in lime), and floats beside it as the roof-off
+// cutaway sitting at its real height, level with the tower's lime floor-3 band. The cutaway is
+// drawn on a 26 × 14 plan (x 4–30, y 4–18) and placed by one SVG transform: plan (x, y, z) →
+// slab (9.5 + (x − 4)K, 3 + (y − 4)K, 4.4 + zK). Because P is linear that's a uniform screen
+// scale K plus a shift, so M() maps a plan-space screen point to where it lands.
+const FH    = 2.2;   // floor height
+const K     = 1.15;
+const PLAN0 = P(9.5, 3, 2 * FH);
+const ORG   = P(4, 4, 0);
+const TX    = PLAN0[0] - K * ORG[0];
+const TY    = PLAN0[1] - K * ORG[1];
+const M     = ([X, Y]: [number, number]): [number, number] => [K * X + TX, K * Y + TY];
+const planT = `translate(${f(TX)} ${f(TY)}) scale(${K})`;
+const WING  = { x0: 9.5, y0: 3, x1: 9.5 + 26 * K, y1: 3 + 14 * K };
 
-// Pump badges with spinning fans.
-const pumps = [P(16.5, 22.5, 0.2), P(31, 21.5, 0.2), P(37.5, 15.5, 0.2), P(24.5, 9.25, 0.2)];
+const wall  = (x0: number, y0: number, x1: number, y1: number, h = 2.2) =>
+  y0 === y1 ? box(x0, y0 - 0.12, 0.3, x1 - x0, 0.25, h) : box(x0 - 0.12, y0, 0.3, 0.25, y1 - y0, h);
+const label = (x: number, y: number) => { const [X, Y] = P(x, y, 0.31); return `matrix(0.866 0.5 -0.866 0.5 ${f(X)} ${f(Y)})`; };
+const person = (x: number, y: number, z = 0.3, h = 0.85) => ({ body: cyl(x, y, z, 0.28, h), head: P(x, y, z + h + 0.32) });
 
-// Reading cards (screen coordinates) and the point each one points at.
-// The cards hang 40 units past the panel's sides (the SVG and panel have overflow: visible).
-const cards = [
-  { id: 'intake', x: -40, y: 20,  n: '01', t: 'Intake',          to: P(7.5, 7, 9) },
-  { id: 'chem',   x: 510, y: 20,  n: '02', t: 'Chemical dosing', to: P(26.75, 5, 6.8) },
-  { id: 'scada',  x: 510, y: 392, n: '03', t: 'SCADA HMI',       to: P(35, 17, 3) },
-  { id: 'treat',  x: -40, y: 362, n: '04', t: 'Treatment',       to: P(8, 23, 1.6) },
+// The tower
+const TW      = { x: 1.5, y: 12, w: 7, d: 12, floors: 6 };
+const HL      = 2;  // highlighted floor (0 = ground): "floor 3"
+const tTop    = TW.floors * FH;
+const tower   = box(TW.x, TW.y, 0, TW.w, TW.d, tTop);
+const twWinL  = range(0, TW.floors - 1, 1).flatMap((fl) => [2.0, 3.3, 4.6, 5.9, 7.2]
+  .filter((x) => !(fl === 0 && x > 2.5 && x < 7.5) && !(fl === TW.floors - 1 && x < 4.5))
+  .map((x) => ({ p: winL(TW.y + TW.d, x, x + 0.8, fl * FH + 0.6, fl * FH + 1.6), hl: false })));
+const twWinR  = range(0, TW.floors - 1, 1).flatMap((fl) => range(12.6, 22.8, 1.3)
+  .map((y) => ({ p: winR(TW.x + TW.w, y, y + 0.8, fl * FH + 0.6, fl * FH + 1.6), hl: false })));
+const twLines = range(1, TW.floors - 1, 1).map((fl) => line([[TW.x, TW.y + TW.d], [TW.x + TW.w, TW.y + TW.d], [TW.x + TW.w, TW.y]], fl * FH));
+const hlBand  = { l: winL(TW.y + TW.d, TW.x, TW.x + TW.w, HL * FH, (HL + 1) * FH) };  // front face only, so the connectors read clearly
+const twCross = { plate: winL(24, 2.0, 4.0, 11.3, 12.9), v: winL(24, 2.85, 3.15, 11.5, 12.7), h: winL(24, 2.4, 3.6, 11.95, 12.25) };
+const twPad   = { c: P(5, 18, tTop), rx: f(1.2247 * 2.5 * S), ry: f(0.7071 * 2.5 * S) };
+const twUnits = [box(2, 12.5, tTop, 1.4, 1.3, 0.6), box(6.8, 12.5, tTop, 1.3, 1.5, 0.8)];
+const entry   = { gap: winL(24, 3.5, 5.5, 0, 1.5), l: winL(24, 3.5, 4.5, 0, 1.5), r: winL(24, 4.5, 5.5, 0, 1.5) };
+const awning  = box(2.9, 24, 1.9, 3.2, 1.3, 0.3);
+const awnPost = [[3.1, 25.3], [5.9, 25.3]].map(([x, y]) => seg(P(x, y, 0), P(x, y, 1.9)));
+const erSign  = P(4.5, 25.3, 1.96);
+const lockAt  = P(6.9, 24, 1.1);
+
+// Floor 3 floats at its real height (planT) over a soft shadow; nothing underneath it.
+const shadow  = pts([[WING.x0, WING.y0, 0], [WING.x1, WING.y0, 0], [WING.x1, WING.y1, 0], [WING.x0, WING.y1, 0]]);
+// Selector: a glowing outline around floor 3 (its silhouette, from the floor to the wall tops),
+// and a pair of solid lines from the tower's empty floor-3 slot to it.
+const SEL     = { x0: WING.x0 - 0.35, y0: WING.y0 - 0.35, x1: WING.x1 + 0.35, y1: WING.y1 + 0.35, zb: 2 * FH - 0.15, zt: 2 * FH + 2.4 * K + 0.5 };
+// Open outline: it leaves out the front-left vertical edge, where the connectors arrive.
+const selHull = pts([[SEL.x0, SEL.y1, SEL.zt], [SEL.x0, SEL.y0, SEL.zt], [SEL.x1, SEL.y0, SEL.zt], [SEL.x1, SEL.y0, SEL.zb], [SEL.x1, SEL.y1, SEL.zb], [SEL.x0, SEL.y1, SEL.zb]]);
+// Connector: the slot's front corners on the tower to the floor's front-left corners (top and bottom).
+const slotT   = P(TW.x + TW.w, TW.y + TW.d, (HL + 1) * FH);
+const slotB   = P(TW.x + TW.w, TW.y + TW.d, HL * FH);
+const selT    = P(SEL.x0, SEL.y1, SEL.zt);
+const selB    = P(SEL.x0, SEL.y1, SEL.zb);
+const selLink = { t: seg(slotT, selT), b: seg(slotB, selB) };
+const f3Plan  = P(WING.x0 + 0.4, WING.y1 + 0.35, 2 * FH - 1.1);  // just under the selector's front edge
+
+// Ground network and the attacker's way in
+const uplink  = line([[8.6, 22.5], [40, 22.5]]);
+const attackG = line([[40, 21], [8.6, 21]], 0.2);
+const entryB  = P(40, 21, 0.2);
+// Scene B has its own, shallower slab (no dead strip in front): the ER road is its front road and
+// the dashed ring road runs only around the other three sides into it. The whole scene is scaled
+// up a little about the slab's centre (sceneBT); card anchors go through SB().
+const slabB   = box(0, 0, -1.6, 40, 29.5, 1.6);
+const yardB   = pts([[3, 3, 0], [37, 3, 0], [37, 24, 0], [3, 24, 0]]);
+const ringB3  = line([[1.5, 25.1], [1.5, 1.5], [38.5, 1.5], [38.5, 25.1]], 0);
+const SBK     = 1.06;
+const SBC     = P(20, 14.75, 0);
+const SB      = ([X, Y]: [number, number]): [number, number] => [SBC[0] + SBK * (X - SBC[0]), SBC[1] + SBK * (Y - SBC[1])];
+const sceneBT = `translate(${f(SBC[0] * (1 - SBK))} ${f(SBC[1] * (1 - SBK))}) scale(${SBK})`;
+// Front road past the ER entrance; the ambulance uses the near-tower lane.
+const erRoad  = pts([[1.5, 25.1, 0.02], [38.5, 25.1, 0.02], [38.5, 28.1, 0.02], [1.5, 28.1, 0.02]]);
+const erLine  = line([[1.5, 26.6], [38.5, 26.6]], 0.03);
+const treesB  = [[12, 23.8], [15, 23.8], [31, 23.8], [34, 23.8]].map(([x, y]) => tree(x, y));
+
+// Ambulance, built at x = 0 in the front lane; CSS slides it along +x (one grid unit = 8.31px, 4.8px).
+const amb = {
+  body:   box(0, 25.6, 0.2, 1.8, 1.0, 1.15),
+  cab:    box(1.8, 25.6, 0.2, 0.6, 1.0, 0.8),
+  shield: winR(2.4, 25.75, 26.45, 0.55, 0.9),
+  stripe: winL(26.6, 0, 2.4, 0.5, 0.66),
+  gap:    winL(26.6, 0.3, 0.95, 0.28, 1.2),
+  door:   winL(26.61, 0.3, 0.95, 0.28, 1.2),
+  barR:   box(0.6, 25.75, 1.35, 0.45, 0.3, 0.18),
+  barB:   box(0.6, 26.05, 1.35, 0.45, 0.3, 0.18),
+  wheels: [0.45, 1.95].map((x) => P(x, 26.6, 0.2)),
+};
+
+// ── The floor plan (plan coordinates; drawn inside planT) ──
+// Back row: MRI | ICU | ICU | servers. Corridor y 9.5–11. Front row: ER | reception | pharmacy.
+const floor     = box(4, 4, 0, 26, 14, 0.3);
+const corridor  = pts([[4, 9.5, 0.31], [30, 9.5, 0.31], [30, 11, 0.31], [4, 11, 0.31]]);
+const backWalls = [wall(4, 4, 30, 4, 2.4), wall(4, 4, 4, 18, 2.4)];
+
+const bed = (x: number, y: number) => ({
+  frame:   box(x, y, 0.3, 1.5, 2.7, 0.7),
+  pillow:  box(x + 0.2, y + 0.1, 1.0, 1.1, 0.6, 0.15),
+  blanket: box(x, y + 1.1, 1.0, 1.5, 1.6, 0.08),
+});
+const monitor = (x: number, y: number) => ({ pole: box(x, y, 0.3, 0.2, 0.2, 1.6), screen: box(x - 0.3, y - 0.1, 1.9, 0.8, 0.15, 0.6) });
+const boreC = [8.02, 6.7, 1.75];
+const mri   = {
+  gantry: box(6.2, 4.8, 0.3, 1.8, 3.8, 2.7),
+  bore:   pts(Array.from({ length: 24 }, (_, i) => { const t = (i / 24) * Math.PI * 2; return [boreC[0], boreC[1] + 1.05 * Math.cos(t), boreC[2] + 1.05 * Math.sin(t)] as Pt; })),
+  table:  box(8, 6.25, 0.3, 3, 0.9, 0.75),
+  pad:    box(8.3, 6.35, 1.05, 2.5, 0.7, 0.1),
+  desk:   box(4.6, 8.2, 0.3, 2.4, 0.8, 0.9),
+};
+const icu    = [12.9, 17.4].map((x) => ({ bed: bed(x, 4.8), mon: monitor(x + 2.2, 4.7) }));
+const racks  = [22, 23.6, 25.2, 26.8].map((x) => ({
+  rack: box(x, 4.7, 0.3, 1.1, 3.2, 2.1),
+  dots: [x + 0.3, x + 0.75].flatMap((dx) => [0.75, 1.15, 1.55, 1.95].map((z) => P(dx, 7.9, z))),
+}));
+const topWalls = [wall(12, 4, 12, 9.5), wall(16.5, 4, 16.5, 9.5), wall(21, 4, 21, 9.5)];
+const midWalls = [
+  ...[[4, 8], [9.5, 13.5], [15, 18], [19.5, 25.3], [26.8, 30]].map(([a, b]) => wall(a, 9.5, b, 9.5)),
+  ...[[4, 7], [9, 16], [17.5, 23], [24.5, 30]].map(([a, b]) => wall(a, 11, b, 11)),
 ];
+
+const erBeds    = [5, 8, 11].map((x) => bed(x, 11.7));
+const curtains  = [7.25, 10.25].map((x) => box(x - 0.05, 11.6, 0.3, 0.1, 3, 1.8));
+const erDesk    = box(4.6, 15.9, 0.3, 3.4, 0.9, 1.1);
+const chairs    = [12.4].flatMap((y) => range(15, 18.6, 1.2).map((x) => ({ seat: box(x, y, 0.3, 0.9, 0.9, 0.5), back: box(x, y, 0.8, 0.9, 0.2, 0.75) })));
+const seated    = [15.45, 17.85].map((x) => person(x, 12.95, 0.8, 0.55));
+const reception = box(15.2, 15.6, 0.3, 4.2, 0.9, 1.1);
+const recScreen = box(16.9, 15.75, 1.4, 0.9, 0.12, 0.6);
+const staff     = [person(16.2, 14.9), person(18.4, 14.9)];
+const visitors  = [person(16.4, 17.2), person(17.6, 17.4)];
+const shelf     = box(22, 11.5, 0.3, 7, 0.7, 1.9);
+const shelfRows = [0.65, 1.15, 1.65].flatMap((z, r) => range(22.3, 28.2, 0.65).map((x, i) => ({ p: winL(12.2, x, x + 0.45, z, z + 0.3), c: ['#7bcae8', '#9ad62a', '#b77bff', '#eef2f3'][(i + r) % 4] })));
+const counter   = box(23, 15.5, 0.3, 5, 1, 1.1);
+const botWalls  = [wall(14, 11, 14, 18), wall(21, 11, 21, 18)];
+const lowWalls  = [wall(4, 18, 6.5, 18, 0.5), wall(9.5, 18, 30, 18, 0.5), wall(30, 4, 30, 18, 0.5)];
+const planDoors = { l: box(6.5, 17.92, 0.3, 1.5, 0.16, 1.7), r: box(8, 17.92, 0.3, 1.5, 0.16, 1.7) };
+const recordAt  = P(17.3, 15.9, 3.1);
+
+const rooms = [
+  { t: 'MRI',       at: label(4.6, 9) },
+  { t: 'ICU',       at: label(12.5, 9) },
+  { t: 'SERVERS',   at: label(21.5, 9) },
+  { t: 'ER',        at: label(11.6, 17.6) },
+  { t: 'RECEPTION', at: label(14.4, 11.9) },
+  { t: 'PHARMACY',  at: label(21.5, 17.6) },
+];
+
+const ehrLink  = line([[24, 9.6], [24, 10.7], [18.6, 10.7], [18.6, 15.5]], 0.33);
+const attackP  = line([[30, 6.5], [26.6, 6.5], [26.6, 10.05], [10.1, 10.05], [10.1, 17.2]], 0.34);
+const ringB    = P(25.5, 6.5, 2.2);
+const monitors = [{ p: P(13.65, 6.15, 1.08), c: '' }, { p: P(18.15, 6.15, 1.08), c: 'purple' }, { p: P(8.75, 13.05, 1.08), c: '' }];
+
+// ── Cards (same slots in both scenes) ───────────────────────────────────────
+// The cards hang 40 units past the panel's sides (the SVG and panel have overflow: visible).
+type CardState = { v: string; u?: string; s: string };
+type Card = { x: number; y: number; n: string; t: string; to: [number, number]; normal: CardState; alert?: CardState; contained?: CardState };
+const slot = { tl: { x: -40, y: 20 }, tr: { x: 510, y: 20 }, br: { x: 510, y: 392 }, bl: { x: -40, y: 362 } };
+
+const cardsA: Card[] = [
+  { ...slot.tl, n: '01', t: 'Intake',          to: P(7.5, 7, 9),       normal: { v: '1,200', u: 'GPM', s: 'Tank level 45.2 ft' } },
+  { ...slot.tr, n: '02', t: 'Chemical dosing', to: P(26.75, 5, 6.8),   normal: { v: '2.0', u: 'ppm', s: 'Setpoint 2.0 ppm' },
+    alert: { v: '200.0', u: 'ppm', s: '⚠ Setpoint overwritten' }, contained: { v: '2.0', u: 'ppm', s: 'Contained · setpoint restored' } },
+  { ...slot.br, n: '03', t: 'SCADA HMI',       to: P(35, 17, 3),       normal: { v: 'Nominal', s: '4 / 4 controllers healthy' },
+    alert: { v: 'Compromised', s: '⚠ Unauthorized PLC write' }, contained: { v: 'Isolated', s: 'Blue team contained it' } },
+  { ...slot.bl, n: '04', t: 'Treatment',       to: P(8, 23, 1.6),      normal: { v: '800', u: 'GPM', s: 'Turbidity 0.3 NTU' } },
+];
+const cardsB: Card[] = [
+  { ...slot.tl, n: '01', t: 'ER arrivals',     to: SB(twPad.c),                 normal: { v: 'Accepting', s: 'Next arrival 6 min' },
+    alert: { v: 'Diverting', s: '⚠ Ambulances rerouted' }, contained: { v: 'Accepting', s: 'Downtime procedures on' } },
+  { ...slot.tr, n: '02', t: 'EHR servers',     to: SB(M(P(25, 6, 2.4))),        normal: { v: 'Online', s: 'Records in sync' },
+    alert: { v: 'Encrypting', s: '⚠ Ransomware on EHR-02' }, contained: { v: 'Isolated', s: 'Restored from backup' } },
+  { ...slot.br, n: '03', t: 'Reception',       to: SB(M(P(17.3, 16.2, 1.4))),   normal: { v: 'Checking in', s: 'Patient records verified' },
+    alert: { v: 'Locked out', s: '⚠ EHR unreachable' }, contained: { v: 'On paper', s: 'Downtime intake forms' } },
+  { ...slot.bl, n: '04', t: 'Door access',     to: SB(lockAt),                  normal: { v: 'Auto', s: '14 doors · badges online' },
+    alert: { v: 'Held shut', s: '⚠ Controller compromised' }, contained: { v: 'Manual', s: 'Override engaged' } },
+];
+
 const CW = 150;
 const CH = 66;
-const leader = (c: typeof cards[number]) => {
-  const ax = c.x < 300 ? c.x + CW : c.x;
-  const ay = c.y + CH / 2;
-  return `M${ax} ${ay} L${f(c.to[0])} ${f(c.to[1])}`;
-};
+const leader = (c: Card) => `M${c.x < 300 ? c.x + CW : c.x} ${c.y + CH / 2} L${f(c.to[0])} ${f(c.to[1])}`;
+
+// Industry switcher (the panel's last row): every industry the client lists, the ones with a scene
+// first. `scene` is the scene index (sc-a = 0, sc-b = 1, …); industries without one show dimmed
+// until their scene is built, which also needs a longer --scenes cycle and matching keyframes.
+const industries: { name: string; scene?: number }[] = [
+  { name: 'Critical Infrastructure', scene: 0 },
+  { name: 'Healthcare',              scene: 1 },
+  { name: 'Education' },
+  { name: 'Government & Military' },
+  { name: 'Commercial Enterprise' },
+  { name: 'Financial Services' },
+  { name: 'Manufacturing' },
+  { name: 'Energy & Utilities' },
+  { name: 'Retail' },
+  { name: 'Technology' },
+];
 ---
-<div class="plant" role="img" aria-label="Live-fire exercise on a water-treatment range: water flows from intake through treatment to distribution until an attacker reaches the SCADA HMI and the safety PLC and spikes chemical dosing; the blue team detects and contains it.">
+<div class="hero-plant">
+<div class="plant">
   <div class="plant-bar">
     <span class="dots"><i></i><i></i><i></i></span>
-    <span class="mono">range / water-ops-01 · process view</span>
+    <span class="mono swap"><span class="sc-a">water-ops-01 · process view</span><span class="sc-b">hospital-01 · floor 3 view</span></span>
     <span class="live mono"><b></b>LIVE</span>
   </div>
 
-  <svg viewBox="0 0 620 470" class="plant-svg" aria-hidden="true">
+  <svg viewBox="0 0 620 470" class="plant-svg" role="img" aria-label="Two live-fire exercises on Cloud Range: at a water-treatment plant, an attacker reaches the SCADA HMI and safety PLC and spikes chemical dosing until the blue team contains it; at a hospital, ransomware hits the EHR servers and puts the emergency department on diversion until the team isolates it and restores from backup.">
     <defs>
       <linearGradient id="hp-glass" x1="0" x2="1">
         <stop offset="0" stop-color="#fff" stop-opacity="0.04" />
@@ -131,163 +317,386 @@ const leader = (c: typeof cards[number]) => {
       </linearGradient>
     </defs>
 
-    <!-- Ground -->
-    <polygon points={slab.left} class="slab-l" />
-    <polygon points={slab.right} class="slab-r" />
-    <polygon points={slab.top} class="slab-t" />
-    <polygon points={yard} class="yard" />
-    <polygon points={roadLine} class="road-line" />
+    <!-- ═══ Scene A: water treatment ═══ -->
+    <g class="sc-a">
+      <polygon points={slab.left} class="slab-l" />
+      <polygon points={slab.right} class="slab-r" />
+      <polygon points={slab.top} class="slab-t" />
+      <polygon points={yard} class="yard" />
+      <polygon points={roadLine} class="road-line" />
+      <text x="192" y="138" class="edge-t" text-anchor="end">RAW WATER →</text>
+      <text x="494" y="360" class="edge-t">DISTRIBUTION →</text>
 
-    <text x="192" y="138" class="edge-t" text-anchor="end">RAW WATER →</text>
-    <text x="494" y="360" class="edge-t">DISTRIBUTION →</text>
+      {waterPipes.map((d) => <path d={d} class="pipe" />)}
+      <path d={chemPipe} class="pipe" />
+      {waterPipes.map((d, i) => <path d={d} class="flow" style={`animation-delay: -${i * 0.4}s`} />)}
+      <path d={chemPipe} class="flow chem" />
+      <path d={attackA} class="atk" pathLength="100" />
 
-    <!-- Pipes -->
-    {water.map((d) => <path d={d} class="pipe" />)}
-    <path d={chem} class="pipe" />
-    {water.map((d, i) => <path d={d} class="flow" style={`animation-delay: -${i * 0.4}s`} />)}
-    <path d={chem} class="flow chem" />
+      {treesA.slice(4).map((t) => <g class="tree"><path d={t.trunk} /><circle cx={f(t.top[0])} cy={f(t.top[1])} r="7" /><circle cx={f(t.top[0] - 2)} cy={f(t.top[1] - 2)} r="3.5" class="hi" /></g>)}
 
-    <!-- Attack route (hidden until the attack phase) -->
-    <path d={attack} class="atk" pathLength="100" />
+      <path d={intakeWater.body} fill="url(#hp-water)" opacity="0.7" />
+      <ellipse cx={intakeWater.x} cy={intakeWater.yt} rx={intakeWater.rx} ry={intakeWater.ry} class="water-top" />
+      <path d={intake.body} class="glass" />
+      <ellipse cx={intake.x} cy={intake.yt} rx={intake.rx} ry={intake.ry} class="glass-top" />
+      <ellipse cx={intake.x} cy={intake.yt} rx={(+intake.rx * 0.35).toFixed(1)} ry={(+intake.ry * 0.35).toFixed(1)} class="hatch" />
 
-    <!-- Trees at the back -->
-    {trees.slice(4).map((t) => (
-      <g class="tree">
-        <path d={`M${f(t.trunk[0][0])} ${f(t.trunk[0][1])} L${f(t.trunk[1][0])} ${f(t.trunk[1][1])}`} />
-        <circle cx={f(t.top[0])} cy={f(t.top[1])} r="7" />
-        <circle cx={f(t.top[0] - 2)} cy={f(t.top[1] - 2)} r="3.5" class="hi" />
-      </g>
-    ))}
-
-    <!-- Intake tank -->
-    <path d={intakeWater.body} fill="url(#hp-water)" opacity="0.7" />
-    <ellipse cx={intakeWater.x} cy={intakeWater.yt} rx={intakeWater.rx} ry={intakeWater.ry} class="water-top" />
-    <path d={intake.body} class="glass" />
-    <ellipse cx={intake.x} cy={intake.yt} rx={intake.rx} ry={intake.ry} class="glass-top" />
-    <ellipse cx={intake.x} cy={intake.yt} rx={(+intake.rx * 0.35).toFixed(1)} ry={(+intake.ry * 0.35).toFixed(1)} class="hatch" />
-
-    <!-- Chemical dosing -->
-    <polygon points={pad.left} class="f-l" /><polygon points={pad.right} class="f-r" /><polygon points={pad.top} class="f-t" />
-    {dose.map((t) => (
-      <g>
-        <path d={t.fluid.body} fill="url(#hp-water)" opacity="0.7" />
-        <ellipse cx={t.fluid.x} cy={t.fluid.yt} rx={t.fluid.rx} ry={t.fluid.ry} class="water-top" />
-        <path d={t.glass.body} class="glass" />
-        <ellipse cx={t.glass.x} cy={t.glass.yt} rx={t.glass.rx} ry={t.glass.ry} class="glass-top" />
-      </g>
-    ))}
-
-    <!-- Basin 1 -->
-    <polygon points={basin1.walls.left} class="f-l" /><polygon points={basin1.walls.right} class="f-r" /><polygon points={basin1.walls.top} class="f-t" />
-    <polygon points={basin1.water} class="basin-water" />
-    <path d={divider} class="divider" />
-    <path d={basin1.postLines} class="rail" /><polyline points={basin1.rail} class="rail" />
-
-    <!-- Safety PLC -->
-    <polygon points={plc.left} class="f-l" /><polygon points={plc.right} class="f-r" /><polygon points={plc.top} class="f-t" />
-    {plcLights.map(([x, y], i) => <circle cx={f(x)} cy={f(y)} r="2.1" class="plc-l" style={`animation-delay: ${i * 0.08}s`} />)}
-
-    <!-- SCADA / control building -->
-    <polygon points={bldg.left} class="f-l" /><polygon points={bldg.right} class="f-r" /><polygon points={bldg.top} class="f-t b-top" />
-    {bldgWinL.map((p) => <polygon points={p} class="win" />)}
-    {bldgWinR.map((p) => <polygon points={p} class="win dim" />)}
-    <polygon points={roof.left} class="f-l" /><polygon points={roof.right} class="f-r" /><polygon points={roof.top} class="f-t" />
-    <g class="st-a"><ellipse cx={f(scadaC[0])} cy={f(scadaC[1])} rx="46" ry="26" class="ring" /></g>
-
-    <!-- Basin 2 -->
-    <polygon points={basin2.walls.left} class="f-l" /><polygon points={basin2.walls.right} class="f-r" /><polygon points={basin2.walls.top} class="f-t" />
-    <polygon points={basin2.water} class="basin-water" />
-    <path d={basin2.postLines} class="rail" /><polyline points={basin2.rail} class="rail" />
-
-    <!-- Trees at the front -->
-    {trees.slice(0, 4).map((t) => (
-      <g class="tree">
-        <path d={`M${f(t.trunk[0][0])} ${f(t.trunk[0][1])} L${f(t.trunk[1][0])} ${f(t.trunk[1][1])}`} />
-        <circle cx={f(t.top[0])} cy={f(t.top[1])} r="7" />
-        <circle cx={f(t.top[0] - 2)} cy={f(t.top[1] - 2)} r="3.5" class="hi" />
-      </g>
-    ))}
-
-    <!-- Pumps -->
-    {pumps.map(([x, y], i) => (
-      <g transform={`translate(${f(x)} ${f(y - 7)})`} class:list={['pump', i % 2 === 1 && 'purple']}>
-        <circle r="8.5" />
-        <g class="fan" style={`animation-duration: ${1.4 + i * 0.25}s`}>
-          {[0, 120, 240].map((a) => <ellipse cx="0" cy="-3.2" rx="1.9" ry="3.6" transform={`rotate(${a})`} />)}
+      <polygon points={pad.left} class="f-l" /><polygon points={pad.right} class="f-r" /><polygon points={pad.top} class="f-t" />
+      {dose.map((t) => (
+        <g>
+          <path d={t.fluid.body} fill="url(#hp-water)" opacity="0.7" />
+          <ellipse cx={t.fluid.x} cy={t.fluid.yt} rx={t.fluid.rx} ry={t.fluid.ry} class="water-top" />
+          <path d={t.glass.body} class="glass" />
+          <ellipse cx={t.glass.x} cy={t.glass.yt} rx={t.glass.rx} ry={t.glass.ry} class="glass-top" />
         </g>
-      </g>
-    ))}
+      ))}
 
-    <!-- Attacker entry tag -->
-    <g class="atk-tag" transform={`translate(${f(entry[0] - 4)} ${f(entry[1] - 30)})`}>
-      <rect x="-40" y="-11" width="80" height="17" rx="4" />
-      <text x="0" y="1" text-anchor="middle">ADVERSARY</text>
+      <polygon points={basin1.walls.left} class="f-l" /><polygon points={basin1.walls.right} class="f-r" /><polygon points={basin1.walls.top} class="f-t" />
+      <polygon points={basin1.water} class="basin-water" />
+      <path d={divider} class="divider" />
+      <path d={basin1.postLines} class="rail" /><polyline points={basin1.rail} class="rail" />
+
+      <polygon points={plc.left} class="f-l" /><polygon points={plc.right} class="f-r" /><polygon points={plc.top} class="f-t" />
+      {plcLights.map(([x, y]) => <circle cx={f(x)} cy={f(y)} r="2.1" class="lamp" />)}
+
+      <polygon points={bldg.left} class="f-l" /><polygon points={bldg.right} class="f-r" /><polygon points={bldg.top} class="f-t b-top" />
+      {bldgWinL.map((p) => <polygon points={p} class="win" />)}
+      {bldgWinR.map((p) => <polygon points={p} class="win dim" />)}
+      <polygon points={roof.left} class="f-l" /><polygon points={roof.right} class="f-r" /><polygon points={roof.top} class="f-t" />
+      <g class="st-a"><ellipse cx={f(ringA[0])} cy={f(ringA[1])} rx="46" ry="26" class="ring" /></g>
+
+      <polygon points={basin2.walls.left} class="f-l" /><polygon points={basin2.walls.right} class="f-r" /><polygon points={basin2.walls.top} class="f-t" />
+      <polygon points={basin2.water} class="basin-water" />
+      <path d={basin2.postLines} class="rail" /><polyline points={basin2.rail} class="rail" />
+
+      {treesA.slice(0, 4).map((t) => <g class="tree"><path d={t.trunk} /><circle cx={f(t.top[0])} cy={f(t.top[1])} r="7" /><circle cx={f(t.top[0] - 2)} cy={f(t.top[1] - 2)} r="3.5" class="hi" /></g>)}
+
+      {pumps.map(([x, y], i) => (
+        <g transform={`translate(${f(x)} ${f(y)})`} class:list={['badge', i % 2 === 1 && 'purple']}>
+          <circle r="8.5" />
+          <g class="fan" style={`animation-duration: ${1.4 + i * 0.25}s`}>
+            <rect x="-6.8" y="-6.8" width="13.6" height="13.6" style="fill: none; stroke: none" />  {/* evens out the bounding box so the fan spins on its hub */}
+            {[0, 120, 240].map((a) => <ellipse cx="0" cy="-3.2" rx="1.9" ry="3.6" transform={`rotate(${a})`} />)}
+          </g>
+        </g>
+      ))}
+
+      <g class="atk-tag" transform={`translate(${f(entryA[0] - 4)} ${f(entryA[1] - 30)})`}><rect x="-40" y="-11" width="80" height="17" rx="4" /><text x="0" y="1" text-anchor="middle">ADVERSARY</text></g>
     </g>
 
-    <!-- Cards -->
-    {cards.map((c) => <path d={leader(c)} class="leader" />)}
-    {cards.map((c) => <circle cx={f(c.to[0])} cy={f(c.to[1])} r="2.4" class="anchor" />)}
-    {cards.map((c) => (
-      <g transform={`translate(${c.x} ${c.y})`} class:list={['card', `card-${c.id}`]}>
-        <rect width={CW} height={CH} rx="6" class="c-bg" />
-        <rect width={CW} height={CH} rx="6" class:list={['c-b', (c.id === 'chem' || c.id === 'scada') && 'st-n']} />
-        {(c.id === 'chem' || c.id === 'scada') && <rect width={CW} height={CH} rx="6" class="c-b b-red st-a" />}
-        {(c.id === 'chem' || c.id === 'scada') && <rect width={CW} height={CH} rx="6" class="c-b b-amber st-c" />}
-        <text x="12" y="18" class="c-n">{c.n}</text>
-        <text x="30" y="18" class="c-t">{c.t.toUpperCase()}</text>
-        <circle cx={CW - 13} cy="15" r="2.8" class:list={['c-dot', (c.id === 'chem' || c.id === 'scada') && 'stateful']} />
+    <!-- ═══ Scene B: hospital tower with its wing cut open at floor 3 ═══ -->
+    <g class="sc-b"><g transform={sceneBT}>
+      <polygon points={slabB.left} class="slab-l" />
+      <polygon points={slabB.right} class="slab-r" />
+      <polygon points={slabB.top} class="slab-t" />
+      <polygon points={yardB} class="yard" />
+      <path d={ringB3} class="road-line" />
+      <polygon points={erRoad} class="drive" />
+      <path d={erLine} class="drive-line" />
+      <text x="428" y="407" class="edge-t">UPLINK →</text>
+      <path d={uplink} class="pipe" /><path d={uplink} class="flow" />
+      <path d={attackG} class="atk" pathLength="100" />
 
-        {c.id === 'intake' && <g><text x="12" y="43" class="c-v">1,200<tspan class="c-u"> GPM</tspan></text><text x="12" y="57" class="c-s">Tank level 45.2 ft</text></g>}
-        {c.id === 'treat' && <g><text x="12" y="43" class="c-v">800<tspan class="c-u"> GPM</tspan></text><text x="12" y="57" class="c-s">Turbidity 0.3 NTU</text></g>}
-        {c.id === 'chem' && <>
-          <g class="st-n"><text x="12" y="43" class="c-v">2.0<tspan class="c-u"> ppm</tspan></text><text x="12" y="57" class="c-s">Setpoint 2.0 ppm</text></g>
-          <g class="st-a"><text x="12" y="43" class="c-v red">200.0<tspan class="c-u"> ppm</tspan></text><text x="12" y="57" class="c-s red">⚠ Setpoint overwritten</text></g>
-          <g class="st-c"><text x="12" y="43" class="c-v amber">2.0<tspan class="c-u"> ppm</tspan></text><text x="12" y="57" class="c-s amber">Contained · setpoint restored</text></g>
-        </>}
-        {c.id === 'scada' && <>
-          <g class="st-n"><text x="12" y="43" class="c-v">Nominal</text><text x="12" y="57" class="c-s">4 / 4 controllers healthy</text></g>
-          <g class="st-a"><text x="12" y="43" class="c-v red">Compromised</text><text x="12" y="57" class="c-s red">⚠ Unauthorized PLC write</text></g>
-          <g class="st-c"><text x="12" y="43" class="c-v amber">Isolated</text><text x="12" y="57" class="c-s amber">Blue team contained it</text></g>
-        </>}
+      <!-- Tower -->
+      <polygon points={tower.left} class="tw-l" /><polygon points={tower.right} class="tw-r" /><polygon points={tower.top} class="f-t b-top" />
+      {twLines.map((d) => <path d={d} class="tw-floor" />)}
+      {twWinL.map((w) => <polygon points={w.p} class:list={['win-b', w.hl && 'hl']} />)}
+      {twWinR.map((w) => <polygon points={w.p} class:list={['win-b dim', w.hl && 'hl']} />)}
+      <polygon points={hlBand.l} class="hl-band" />
+      <polygon points={twCross.plate} class="cross-plate" /><polygon points={twCross.v} class="cross" /><polygon points={twCross.h} class="cross" />
+      <ellipse cx={f(twPad.c[0])} cy={f(twPad.c[1])} rx={twPad.rx} ry={twPad.ry} class="helipad" />
+      <text transform={`matrix(0.866 0.5 -0.866 0.5 ${f(twPad.c[0])} ${f(twPad.c[1])})`} class="heli-h" text-anchor="middle" dominant-baseline="central">H</text>
+      {twUnits.map((u) => <><polygon points={u.left} class="f-l" /><polygon points={u.right} class="f-r" /><polygon points={u.top} class="f-t" /></>)}
+      <polygon points={entry.gap} class="gap" />
+      <polygon points={entry.l} class="door-glass slide-l" /><polygon points={entry.r} class="door-glass slide-r" />
+      {awnPost.map((d) => <path d={d} class="post" />)}
+      <polygon points={awning.left} class="canopy-l" /><polygon points={awning.right} class="f-r" /><polygon points={awning.top} class="f-t" />
+      <text transform={`matrix(0.866 0.5 0 1 ${f(erSign[0])} ${f(erSign[1])})`} class="er-t" text-anchor="middle">EMERGENCY</text>
+      <g transform={`translate(${f(lockAt[0])} ${f(lockAt[1])})`} class="badge ctrl">
+        <circle r="8.5" class="lamp-stroke" />
+        <rect x="-3.6" y="-1" width="7.2" height="5.4" rx="1" class="lamp" />
+        <path d="M-2.2 -1 V-3 A2.2 2.2 0 0 1 2.2 -3 V-1" class="lock" />
+      </g>
+
+      <!-- Wing: floors 1–2 -->
+      <polygon points={shadow} class="f3-shadow" />
+
+      <!-- Ambulance: pulls up to the ER, opens its side door, drives off -->
+      <g class="amb">
+        {amb.wheels.map(([x, y]) => <circle cx={f(x)} cy={f(y)} r="1.8" class="wheel" />)}
+        <polygon points={amb.body.left} class="amb-l" /><polygon points={amb.body.right} class="amb-r" /><polygon points={amb.body.top} class="amb-t" />
+        <polygon points={amb.cab.left} class="amb-l" /><polygon points={amb.cab.right} class="amb-r" /><polygon points={amb.cab.top} class="amb-t" />
+        <polygon points={amb.shield} class="shield" />
+        <polygon points={amb.stripe} class="amb-stripe" />
+        <polygon points={amb.gap} class="gap" />
+        <polygon points={amb.door} class="amb-door" />
+        <g class="bar-r"><polygon points={amb.barR.left} /><polygon points={amb.barR.right} /><polygon points={amb.barR.top} /></g>
+        <g class="bar-b"><polygon points={amb.barB.left} /><polygon points={amb.barB.right} /><polygon points={amb.barB.top} /></g>
+      </g>
+      {treesB.map((t) => <g class="tree"><path d={t.trunk} /><circle cx={f(t.top[0])} cy={f(t.top[1])} r="7" /><circle cx={f(t.top[0] - 2)} cy={f(t.top[1] - 2)} r="3.5" class="hi" /></g>)}
+
+      <!-- Floor 3, roof off -->
+      <g transform={planT}>
+      <polygon points={floor.left} class="f3-edge" /><polygon points={floor.right} class="f3-edge" /><polygon points={floor.top} class="floor" />
+      <polygon points={corridor} class="corridor" />
+      {rooms.map((r) => <text transform={r.at} class="room-t">{r.t}</text>)}
+      <path d={ehrLink} class="flow chem thin" />
+      <path d={attackP} class="atk" pathLength="100" />
+
+      {backWalls.map((w) => <><polygon points={w.left} class="w-l" /><polygon points={w.right} class="w-r" /><polygon points={w.top} class="w-t" /></>)}
+
+      <polygon points={mri.desk.left} class="f-l" /><polygon points={mri.desk.right} class="f-r" /><polygon points={mri.desk.top} class="f-t" />
+      <polygon points={mri.gantry.left} class="m-l" /><polygon points={mri.gantry.right} class="m-r" /><polygon points={mri.gantry.top} class="m-t" />
+      <polygon points={mri.bore} class="bore" />
+      <polygon points={mri.table.left} class="m-l" /><polygon points={mri.table.right} class="m-r" /><polygon points={mri.table.top} class="m-t" />
+      <polygon points={mri.pad.left} class="pad" /><polygon points={mri.pad.right} class="pad" /><polygon points={mri.pad.top} class="pad" />
+      <polygon points={topWalls[0].left} class="w-l" /><polygon points={topWalls[0].right} class="w-r" /><polygon points={topWalls[0].top} class="w-t" />
+      {icu.map((u, i) => (
+        <>
+          <polygon points={u.bed.frame.left} class="m-l" /><polygon points={u.bed.frame.right} class="m-r" /><polygon points={u.bed.frame.top} class="m-t" />
+          <polygon points={u.bed.pillow.top} class="m-t" /><polygon points={u.bed.blanket.top} class="blanket" /><polygon points={u.bed.blanket.left} class="blanket dim" />
+          <polygon points={u.mon.pole.left} class="f-l" /><polygon points={u.mon.pole.right} class="f-r" />
+          <polygon points={u.mon.screen.left} class="screen" /><polygon points={u.mon.screen.right} class="f-r" /><polygon points={u.mon.screen.top} class="f-t" />
+          <polygon points={topWalls[i + 1].left} class="w-l" /><polygon points={topWalls[i + 1].right} class="w-r" /><polygon points={topWalls[i + 1].top} class="w-t" />
+        </>
+      ))}
+      {racks.map((r, i) => (
+        <>
+          <polygon points={r.rack.left} class="rack-l" /><polygon points={r.rack.right} class="rack-r" /><polygon points={r.rack.top} class="f-t" />
+          {r.dots.map(([x, y], j) => <circle cx={f(x)} cy={f(y)} r="0.95" class="lamp twinkle" style={`animation-delay: 0s, -${((i * 8 + j) * 0.37) % 1.6}s`} />)}
+        </>
+      ))}
+      <g class="st-a"><ellipse cx={f(ringB[0])} cy={f(ringB[1])} rx="46" ry="26" class="ring" /></g>
+
+      {midWalls.map((w) => <><polygon points={w.left} class="w-l" /><polygon points={w.right} class="w-r" /><polygon points={w.top} class="w-t" /></>)}
+
+      {erBeds.map((b) => <><polygon points={b.frame.left} class="m-l" /><polygon points={b.frame.right} class="m-r" /><polygon points={b.frame.top} class="m-t" /><polygon points={b.pillow.top} class="m-t" /><polygon points={b.blanket.top} class="blanket" /><polygon points={b.blanket.left} class="blanket dim" /></>)}
+      {curtains.map((c) => <><polygon points={c.left} class="curtain" /><polygon points={c.right} class="curtain" /><polygon points={c.top} class="curtain" /></>)}
+      <polygon points={erDesk.left} class="f-l" /><polygon points={erDesk.right} class="f-r" /><polygon points={erDesk.top} class="f-t" />
+      <polygon points={botWalls[0].left} class="w-l" /><polygon points={botWalls[0].right} class="w-r" /><polygon points={botWalls[0].top} class="w-t" />
+
+      {chairs.map((c) => <><polygon points={c.seat.left} class="seat-l" /><polygon points={c.seat.right} class="seat-r" /><polygon points={c.seat.top} class="seat-t" /><polygon points={c.back.left} class="seat-l" /><polygon points={c.back.right} class="seat-r" /><polygon points={c.back.top} class="seat-t" /></>)}
+      {seated.map((p) => <><path d={p.body.body} class="pp-body" /><circle cx={f(p.head[0])} cy={f(p.head[1])} r="2.6" class="pp-head" /></>)}
+      {staff.map((p) => <><path d={p.body.body} class="pp-staff" /><circle cx={f(p.head[0])} cy={f(p.head[1])} r="2.6" class="pp-head" /></>)}
+      <polygon points={reception.left} class="desk-l" /><polygon points={reception.right} class="f-r" /><polygon points={reception.top} class="f-t" />
+      <polygon points={recScreen.left} class="screen chem" /><polygon points={recScreen.right} class="f-r" /><polygon points={recScreen.top} class="f-t" />
+      {visitors.map((p) => <><path d={p.body.body} class="pp-body" /><circle cx={f(p.head[0])} cy={f(p.head[1])} r="2.6" class="pp-head" /></>)}
+      <polygon points={botWalls[1].left} class="w-l" /><polygon points={botWalls[1].right} class="w-r" /><polygon points={botWalls[1].top} class="w-t" />
+
+      <polygon points={shelf.left} class="f-l" /><polygon points={shelf.right} class="f-r" /><polygon points={shelf.top} class="f-t" />
+      {shelfRows.map((r) => <polygon points={r.p} fill={r.c} opacity="0.75" />)}
+      <polygon points={counter.left} class="f-l" /><polygon points={counter.right} class="f-r" /><polygon points={counter.top} class="f-t" />
+
+      <polygon points={planDoors.l.left} class="door-glass slide-l plan" /><polygon points={planDoors.l.top} class="door-glass slide-l plan" />
+      <polygon points={planDoors.r.left} class="door-glass slide-r plan" /><polygon points={planDoors.r.top} class="door-glass slide-r plan" />
+      {lowWalls.map((w) => <><polygon points={w.left} class="w-l" /><polygon points={w.right} class="w-r" /><polygon points={w.top} class="w-t" /></>)}
+
+      {monitors.map(({ p: [x, y], c }) => (
+        <g transform={`translate(${f(x)} ${f(y)}) scale(${f(1 / K)})`} class:list={['badge', c]}>
+          <circle r="11" class="beat" />
+          <circle r="8.5" />
+          <path d="M-5.5 0.5 H-2.5 L-1.2 -3.5 L0.6 3.5 L1.8 0.5 H5.5" class="ecg" />
+        </g>
+      ))}
+      <!-- Patient record pulled from the EHR at reception -->
+      <g transform={`translate(${f(recordAt[0])} ${f(recordAt[1])}) scale(${f(1 / K)})`} class="record">
+        <rect x="-17" y="-11" width="34" height="22" rx="3" class="rec-card" />
+        <circle cx="-9" cy="-2" r="4" class="rec-avatar" />
+        <path d="M-9 4.5 h0" class="rec-line" />
+        <path d="M-2 -5 H12 M-2 -0.5 H9 M-2 4 H11" class="rec-line" />
+      </g>
+      </g>
+
+      <polyline points={selHull} class="selector" />
+      <path d={selLink.t} class="sel-link" /><path d={selLink.b} class="sel-link" />
+      <text transform={`matrix(0.866 0.5 0 1 ${f(f3Plan[0])} ${f(f3Plan[1])})`} class="f3-t">FLOOR 3</text>
+
+      <g class="atk-tag" transform={`translate(${f(entryB[0] - 4)} ${f(entryB[1] - 30)})`}><rect x="-40" y="-11" width="80" height="17" rx="4" /><text x="0" y="1" text-anchor="middle">ADVERSARY</text></g>
+    </g></g>
+
+    <!-- Cards, one set per scene -->
+    {[['sc-a', cardsA], ['sc-b', cardsB]].map(([scene, cards]) => (
+      <g class={scene as string}>
+        {(cards as Card[]).map((c) => <path d={leader(c)} class="leader" />)}
+        {(cards as Card[]).map((c) => <circle cx={f(c.to[0])} cy={f(c.to[1])} r="2.4" class="anchor" />)}
+        {(cards as Card[]).map((c) => (
+          <g transform={`translate(${c.x} ${c.y})`} class="card">
+            <rect width={CW} height={CH} rx="6" class="c-bg" />
+            <rect width={CW} height={CH} rx="6" class:list={['c-b', c.alert && 'st-n']} />
+            {c.alert && <rect width={CW} height={CH} rx="6" class="c-b b-red st-a" />}
+            {c.contained && <rect width={CW} height={CH} rx="6" class="c-b b-amber st-c" />}
+            <text x="12" y="18" class="c-n">{c.n}</text>
+            <text x="30" y="18" class="c-t">{c.t.toUpperCase()}</text>
+            <circle cx={CW - 13} cy="15" r="2.8" class:list={['c-dot', c.alert && 'lamp']} />
+            {([[c.normal, c.alert ? 'st-n' : '', ''], [c.alert, 'st-a', 'red'], [c.contained, 'st-c', 'amber']] as [CardState | undefined, string, string][]).map(([st, cls, tone]) => st && (
+              <g class={cls}>
+                <text x="12" y="43" class:list={['c-v', tone]}>{st.v}{st.u && <tspan class="c-u"> {st.u}</tspan>}</text>
+                <text x="12" y="57" class:list={['c-s', tone]}>{st.s}</text>
+              </g>
+            ))}
+          </g>
+        ))}
       </g>
     ))}
   </svg>
 
-  <div class="plant-foot mono">
-    <span><b class="sw flw"></b>Water flow</span>
-    <span><b class="sw chm"></b>Chemical feed</span>
-    <span><b class="sw atk"></b>Attack path</span>
-    <span><b class="sw cnt"></b>Contained</span>
-    <span class="count">4 controllers · 1 safety PLC</span>
+  <div class="foot-swap">
+    <div class="plant-foot mono sc-a">
+      <span><b class="sw flw"></b>Water flow</span>
+      <span><b class="sw chm"></b>Chemical feed</span>
+      <span><b class="sw atk"></b>Attack path</span>
+      <span><b class="sw cnt"></b>Contained</span>
+      <span class="count">4 controllers · 1 safety PLC</span>
+    </div>
+    <div class="plant-foot mono sc-b">
+      <span><b class="sw flw"></b>Network link</span>
+      <span><b class="sw chm"></b>EHR traffic</span>
+      <span><b class="sw atk"></b>Attack path</span>
+      <span><b class="sw cnt"></b>Contained</span>
+      <span class="count">Floor 3 of 6 · 312 beds · 1 EHR cluster</span>
+    </div>
+  </div>
+
+  <!-- Industry switcher: the panel's last row -->
+  <div class="ind-tabs mono">
+    <span class="ind-k" aria-hidden="true">Industry</span>
+    <div class="ind-scroll" role="group" aria-label="Choose an industry scenario">
+      {industries.map(({ name, scene }) => scene !== undefined ? (
+        <button type="button" class="ind-tab" data-i={scene}>
+          <span class="ind-name">{name}</span>
+          <span class="ind-track" aria-hidden="true"><span class="ind-fill" /></span>
+        </button>
+      ) : (
+        <button type="button" class="ind-tab soon" disabled title="Scenario coming soon">
+          <span class="ind-name">{name}</span>
+          <span class="ind-track" aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+    <button type="button" class="ind-more" aria-label="Scroll the industry list"><Icon name="chevron-right" /></button>
   </div>
 </div>
+</div>
+
+<script>
+  // Industry switcher. Clicking an industry jumps the whole graphic (scene crossfade, story, tab
+  // progress) to the start of that industry's scene by seeking every CSS animation inside it; the
+  // loop then carries on. As autoplay reaches each scene its tab scrolls into view, and the arrow
+  // pages the clipped row (back to the start once it reaches the end). data-scene picks the still
+  // scene under reduced motion, where the animations are off.
+  const SCENE_MS = 5000;
+  for (const root of document.querySelectorAll<HTMLElement>('.hero-plant')) {
+    const row  = root.querySelector<HTMLElement>('.ind-scroll')!;
+    const more = root.querySelector<HTMLButtonElement>('.ind-more')!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.ind-tab[data-i]')];
+
+    const show = (tab: HTMLElement) => {
+      const pad = 16;
+      const l   = tab.offsetLeft - row.offsetLeft;
+      if (l < row.scrollLeft || l + tab.offsetWidth > row.scrollLeft + row.clientWidth - 40) {
+        const fitsAtStart = l + tab.offsetWidth <= row.clientWidth - 40;
+        row.scrollTo({ left: fitsAtStart ? 0 : Math.max(0, l - pad), behavior: 'smooth' });
+      }
+    };
+    const atEnd = () => row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+    const sync  = () => more.classList.toggle('back', atEnd());
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const i = Number(tab.dataset.i);
+        for (const a of root.getAnimations({ subtree: true })) a.currentTime = i * SCENE_MS;
+        root.dataset.scene = String(i);
+        show(tab);
+      });
+    });
+    more.addEventListener('click', () => {
+      row.scrollTo({ left: atEnd() ? 0 : row.scrollLeft + row.clientWidth * 0.7, behavior: 'smooth' });
+    });
+    row.addEventListener('scroll', sync, { passive: true });
+    sync();
+
+    // Follow autoplay: read the scene clock from the scene crossfade and reveal the playing tab.
+    const clock = root.querySelector('.plant-svg .sc-a')?.getAnimations()[0];
+    let current = -1;
+    if (clock && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => {
+        const i = Math.floor((Number(clock.currentTime) % (tabs.length * SCENE_MS)) / SCENE_MS);
+        if (i !== current) { current = i; const tab = tabs.find((t) => Number(t.dataset.i) === i); if (tab) show(tab); }
+      }, 400);
+    }
+  }
+</script>
 
 <style>
   .plant {
-    --t-line:  rgba(255, 255, 255, 0.14);
-    --t-text:  #eff3ef;
-    --t-muted: #8c988f;
-    --t-red:   #ff5d5d;
-    --t-amber: #ff8500;
-    --t-green: #9ad62a;
+    --t-line:   rgba(255, 255, 255, 0.14);
+    --t-text:   #eff3ef;
+    --t-muted:  #8c988f;
+    --t-red:    #ff5d5d;
+    --t-amber:  #ff8500;
+    --t-green:  #9ad62a;
     --t-purple: #b77bff;
-    --loop:    16s;
+    --loop:     5s;   /* one scene's story */
+    --scenes:   10s;  /* both scenes */
     background: linear-gradient(180deg, #141a15, #0b0f0c);
     border: 1px solid var(--t-line);
     border-radius: var(--radius, 10px);
     box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(132, 189, 0, 0.18), 0 0 80px -20px rgba(132, 189, 0, 0.35);
     color: var(--t-text);
   }
+  .hero-plant {
+    --scenes:   10s;
+    --t-text:   #eff3ef;
+    --t-muted:  #8c988f;
+    --t-green:  #9ad62a;
+  }
+  /* Industry switcher: each tab lights up and fills its track while its scene plays. */
+  .ind-tabs { position: relative; display: flex; align-items: center; gap: 1.5rem; padding-left: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+  /* One horizontal row of every industry, clipped at the panel's right edge and scrollable. */
+  .ind-scroll { display: flex; flex: 1; min-width: 0; gap: 1.5rem; padding: 0.8rem 2.5rem 0.9rem 0; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 3.5rem), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3.5rem), transparent); }
+  .ind-scroll::-webkit-scrollbar { display: none; }
+  /* Arrow over the faded edge: pages the row right, flips to point back once at the end. */
+  .ind-more { position: absolute; right: 0.6rem; top: 50%; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; padding: 0; margin: -0.8rem 0 0; background: #0e130f; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 50%; color: var(--t-text); font-size: 0.62rem; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .ind-more:hover { border-color: var(--t-green); color: var(--t-green); }
+  .ind-more:focus-visible { outline: 2px solid var(--t-green); outline-offset: 2px; }
+  .ind-more :global(.icon) { transition: transform 0.25s; }
+  .ind-more.back :global(.icon) { transform: rotate(180deg); }
+  .ind-tab { flex: none; white-space: nowrap; }
+  .ind-tab.soon { cursor: default; color: rgba(140, 152, 143, 0.45); }
+  .ind-tab.soon:hover .ind-name { color: inherit; }
+  .ind-k { flex: none; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(140, 152, 143, 0.7); }
+  .ind-tab { display: grid; gap: 0.4rem; padding: 0.15rem 0 0; margin: 0; background: none; border: 0; border-radius: 0; color: var(--t-muted); font: 600 0.66rem/1.2 'JetBrains Mono Variable', ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .ind-tab:hover .ind-name { color: var(--t-text); }
+  .ind-tab:focus-visible { outline: 2px solid var(--t-green); outline-offset: 4px; border-radius: 2px; }
+  .ind-track { display: block; height: 2px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
+  .ind-fill { display: block; height: 100%; background: var(--t-green); transform: scaleX(0); transform-origin: left; }
+  .ind-tab[data-i="0"] .ind-name { animation: tab-on-0 var(--scenes) infinite; }
+  .ind-tab[data-i="1"] .ind-name { animation: tab-on-1 var(--scenes) infinite; }
+  .ind-tab[data-i="0"] .ind-fill { animation: tab-fill-0 var(--scenes) linear infinite; }
+  .ind-tab[data-i="1"] .ind-fill { animation: tab-fill-1 var(--scenes) linear infinite; }
+  @keyframes tab-on-0 { 0%, 49.9% { color: var(--t-text); } 50%, 100% { color: var(--t-muted); } }
+  @keyframes tab-on-1 { 0%, 49.9% { color: var(--t-muted); } 50%, 100% { color: var(--t-text); } }
+  @keyframes tab-fill-0 { 0% { transform: scaleX(0); } 49.9% { transform: scaleX(1); } 50%, 100% { transform: scaleX(0); } }
+  @keyframes tab-fill-1 { 0%, 50% { transform: scaleX(0); } 99.9% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+
   .mono { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }
   .plant-bar { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); color: var(--t-muted); }
-  .plant-bar .mono { font-size: 0.7rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plant-bar .swap { display: grid; min-width: 0; font-size: 0.7rem; }
+  .swap > span { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dots { display: flex; gap: 6px; }
   .dots i { width: 10px; height: 10px; border-radius: 50%; background: #252c27; }
-  .live { margin-left: auto; color: var(--t-red); display: flex; align-items: center; gap: 6px; }
+  .live { margin-left: auto; color: var(--t-red); display: flex; align-items: center; gap: 6px; font-size: 0.7rem; }
   .live b { width: 7px; height: 7px; border-radius: 50%; background: var(--t-red); animation: blink 1.4s infinite; }
   @keyframes blink { 50% { opacity: 0.25; } }
 
   .plant-svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* Scene crossfade: A shows 0–5s, B 5–10s, 0.5s fades. */
+  .sc-b { opacity: 0; }
+  .sc-a { animation: scene-a var(--scenes) infinite; }
+  .sc-b { animation: scene-b var(--scenes) infinite; }
+  @keyframes scene-a { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes scene-b { 0%, 45% { opacity: 0; } 50%, 95% { opacity: 1; } 100% { opacity: 0; } }
 
   /* Ground */
   .slab-t { fill: #0f1410; stroke: rgba(154, 214, 42, 0.22); stroke-width: 1; }
@@ -315,18 +724,121 @@ const leader = (c: typeof cards[number]) => {
   .tree circle { fill: #3d6a12; }
   .tree .hi { fill: #5c9418; }
 
-  /* Pipes: a dark casing and a glowing dashed flow on top */
+  /* Hospital pieces */
+  .tw-l { fill: #222a24; }
+  .helipad { fill: #2a332c; stroke: var(--t-green); stroke-width: 1.2; }
+  .heli-h { font: 700 15px var(--font-display, 'Space Grotesk', sans-serif); fill: var(--t-green); }
+  .cross-plate { fill: #eef2f3; }
+  .cross { fill: #ff5d5d; }
+  .tw-r { fill: #1a201c; }
+  .tw-floor { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 0.8; }
+  .win-b.hl { fill: rgba(154, 214, 42, 0.7); }
+  .hl-band { fill: none; stroke: var(--t-purple); stroke-width: 1.2; }  /* floor 3's slot: outline only */
+  .f3-shadow { fill: rgba(0, 0, 0, 0.45); }
+  .selector { fill: none; stroke: var(--t-purple); stroke-width: 1.4; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(183, 123, 255, 0.85)); animation: sel 2.4s ease-in-out infinite; }
+  .sel-link { fill: none; stroke: var(--t-purple); stroke-width: 1.2; filter: drop-shadow(0 0 3px rgba(183, 123, 255, 0.75)); }
+  .hl-band { filter: drop-shadow(0 0 4px rgba(183, 123, 255, 0.65)); }
+  @keyframes sel { 50% { stroke-opacity: 0.55; } }
+  .f3-edge { fill: #2a312c; }  /* floor 3's slab edge: dark grey, not lime */
+  .f3-t { font: 700 6px var(--font-mono, monospace); letter-spacing: 0.1em; fill: var(--t-purple); }
+  .gap { fill: #070908; }
+  .door-glass { fill: rgba(123, 202, 232, 0.75); stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.4; }
+  .amb-door { fill: #dfe5e7; stroke: #9300fe; stroke-width: 0.5; }
+  .desk-l { fill: #2c352e; }
+  .pp-body { fill: #8c988f; }
+  .pp-staff { fill: #7bcae8; }
+  .pp-head { fill: #e9c9a8; }
+  .screen.chem { fill: var(--t-purple); }
+  .rec-card { fill: #0c100d; stroke-width: 1.2; animation: rec var(--loop) infinite; stroke: var(--t-purple); }
+  .rec-avatar { fill: var(--t-purple); }
+  .rec-line { stroke: rgba(239, 243, 239, 0.55); stroke-width: 1.4; stroke-linecap: round; }
+  .record { animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { translate: 0 -2px; } }
+  @keyframes rec { 0%, 28% { stroke: #b77bff; } 30%, 55% { stroke: #ff5d5d; } 57%, 85% { stroke: #ff8500; } 87%, 100% { stroke: #b77bff; } }
+  .ctrl .lamp-stroke { fill: #0e120f; stroke-width: 1.2; animation: lamp-stroke var(--loop) infinite; }
+  .ctrl .lock { fill: none; stroke: var(--t-text); stroke-width: 1.3; }
+  @keyframes lamp-stroke { 0%, 28% { stroke: #9ad62a; } 30%, 55% { stroke: #ff5d5d; } 57%, 85% { stroke: #ff8500; } 87%, 100% { stroke: #9ad62a; } }
+  /* Sliding doors: open while the ambulance is at the ER (18–28%), held shut through the attack. */
+  .slide-l { animation: slide-l var(--loop) infinite; }
+  .slide-r { animation: slide-r var(--loop) infinite; }
+  @keyframes slide-l { 0%, 16% { transform: none; } 19%, 27% { transform: translate(-8.3px, -4.8px); } 30%, 100% { transform: none; } }
+  @keyframes slide-r { 0%, 16% { transform: none; } 19%, 27% { transform: translate(8.3px, 4.8px); } 30%, 100% { transform: none; } }
+  .amb-door { animation: amb-door var(--loop) infinite; }
+  @keyframes amb-door { 0%, 19% { transform: none; } 21%, 26% { transform: translate(5px, 2.9px); } 28%, 100% { transform: none; } }
+  .drive { fill: #1a221c; }
+  .drive-line { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 1; stroke-dasharray: 5 6; }
+  .floor { fill: #1f2721; stroke: rgba(255, 255, 255, 0.08); stroke-width: 0.6; }
+  .corridor { fill: #262f28; }
+  .room-t { font: 700 5.5px 'JetBrains Mono Variable', monospace; letter-spacing: 0.16em; fill: rgba(239, 243, 239, 0.45); }
+  .w-t { fill: #4a564d; }
+  .w-l { fill: #2c352e; }
+  .w-r { fill: #232a25; }
+  .m-t { fill: #e6ecee; }
+  .m-l { fill: #b9c3c7; }
+  .m-r { fill: #98a3a8; }
+  .bore { fill: #0b0f0c; stroke: #7bcae8; stroke-width: 0.8; }
+  .pad, .blanket { fill: #7bcae8; }
+  .blanket.dim { fill: #4f97b3; }
+  .screen { fill: #9ad62a; opacity: 0.8; }
+  .curtain { fill: rgba(147, 0, 254, 0.35); }
+  .seat-t { fill: #7a2fd0; }
+  .seat-l { fill: #5a1f9e; }
+  .seat-r { fill: #461a7a; }
+  .rack-l { fill: #121714; }
+  .rack-r { fill: #0d110e; }
+  .o2 { fill: #8d9a9f; }
+  .o2-band { fill: #7bcae8; }
+  .o2-top { fill: #b4c0c4; }
+  .canopy-l { fill: #2c352e; }
+  .post { stroke: #3a443c; stroke-width: 1.6; }
+  .er-t { font: 700 3.6px 'Inter Variable', sans-serif; letter-spacing: 0.14em; fill: #7bcae8; }
+  .car-l { filter: brightness(0.75); }
+  .car-r { filter: brightness(0.55); }
+  .car-glass { fill: rgba(123, 202, 232, 0.45); }
+  .car-glass.dim { fill: rgba(123, 202, 232, 0.28); }
+  .flow.thin { stroke-width: 1.5; }
+
+  /* Ambulance (front lane, in front of the tower): appears at the slab edge, pulls in 5–18%, parked
+     18–28% at the ER (side door slides open), drives off 28–43% as the attack starts, fades at the edge. */
+  .amb { opacity: 0; animation: amb var(--loop) infinite; }
+  .amb-t { fill: #eef2f3; }
+  .amb-l { fill: #cdd4d7; }
+  .amb-r { fill: #a9b2b6; }
+  .shield { fill: #2b3a44; }
+  .amb-stripe { fill: #9300fe; }
+  .amb-cross { fill: #9300fe; }
+  .wheel { fill: #0b0f0c; stroke: #3a443c; stroke-width: 1; }
+  .bar-r polygon { fill: #ff5d5d; }
+  .bar-b polygon { fill: #4fa8ff; }
+  .bar-r { animation: siren 0.5s steps(1) infinite; }
+  .bar-b { animation: siren 0.5s steps(1) infinite reverse; }
+  @keyframes siren { 0% { opacity: 1; } 50% { opacity: 0.25; } }
+  @keyframes amb {
+    0%, 2%    { transform: translate(4.2px, 2.4px); opacity: 0; }
+    5%        { transform: translate(8.3px, 4.8px); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1); }
+    18%       { transform: translate(32.4px, 18.7px); opacity: 1; }
+    28%       { transform: translate(32.4px, 18.7px); opacity: 1; animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
+    43%       { transform: translate(290.9px, 168px); opacity: 1; }
+    46%, 100% { transform: translate(307.5px, 177.6px); opacity: 0; }
+  }
+
+  /* Pipes and network links: a dark casing and a glowing dashed flow on top */
   .pipe { fill: none; stroke: #28322b; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
   .flow { fill: none; stroke: var(--t-green); stroke-width: 2.2; stroke-dasharray: 6 8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px rgba(154, 214, 42, 0.9)); animation: flow 1.2s linear infinite; }
   .flow.chem { stroke: var(--t-purple); filter: drop-shadow(0 0 3px rgba(183, 123, 255, 0.9)); animation-duration: 1.8s; }
   @keyframes flow { to { stroke-dashoffset: -14; } }
 
-  .pump circle { fill: #0e120f; stroke: var(--t-green); stroke-width: 1.2; }
-  .pump ellipse { fill: var(--t-green); }
-  .pump.purple circle { stroke: var(--t-purple); }
-  .pump.purple ellipse { fill: var(--t-purple); }
+  /* Badges: pump fans (water) and patient monitors (hospital) */
+  .badge circle { fill: #0e120f; stroke: var(--t-green); stroke-width: 1.2; }
+  .badge ellipse { fill: var(--t-green); }
+  .badge.purple circle { stroke: var(--t-purple); }
+  .badge.purple ellipse { fill: var(--t-purple); }
   .fan { transform-box: fill-box; transform-origin: center; animation: spin 1.4s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .ecg { fill: none; stroke: var(--t-green); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
+  .badge.purple .ecg { stroke: var(--t-purple); }
+  .badge .beat { fill: none; transform-box: fill-box; transform-origin: center; animation: beat 1.2s ease-out infinite; }
+  @keyframes beat { from { opacity: 0.8; transform: scale(0.75); } to { opacity: 0; transform: scale(1.35); } }
 
   /* Cards */
   .leader { fill: none; stroke: rgba(255, 255, 255, 0.25); stroke-width: 0.8; stroke-dasharray: 2 3; }
@@ -345,38 +857,44 @@ const leader = (c: typeof cards[number]) => {
   .amber { fill: var(--t-amber); }
   .c-dot { fill: var(--t-green); }
 
-  /* The 16s story loop: normal (0–47%), attack (48–74%), contained (75–95%), then normal again. */
+  /* The 5s story loop, shared by both scenes: normal (0–28%), attack (30–55%), contained (57–85%),
+     then calm again for the last ~0.6s before the scene crossfade starts at 90%. */
   .st-a, .st-c { opacity: 0; }
   .st-n { animation: st-n var(--loop) infinite; }
   .st-a { animation: st-a var(--loop) infinite; }
   .st-c { animation: st-c var(--loop) infinite; }
-  @keyframes st-n { 0%, 47% { opacity: 1; } 48%, 95% { opacity: 0; } 97%, 100% { opacity: 1; } }
-  @keyframes st-a { 0%, 47% { opacity: 0; } 48%, 74% { opacity: 1; } 75%, 100% { opacity: 0; } }
-  @keyframes st-c { 0%, 74% { opacity: 0; } 75%, 94% { opacity: 1; } 96%, 100% { opacity: 0; } }
+  @keyframes st-n { 0%, 28% { opacity: 1; } 30%, 85% { opacity: 0; } 87%, 100% { opacity: 1; } }
+  @keyframes st-a { 0%, 28% { opacity: 0; } 30%, 55% { opacity: 1; } 57%, 100% { opacity: 0; } }
+  @keyframes st-c { 0%, 55% { opacity: 0; } 57%, 85% { opacity: 1; } 87%, 100% { opacity: 0; } }
 
   .atk { fill: none; color: var(--t-red); stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 4px currentColor); animation: atk var(--loop) infinite; }
   @keyframes atk {
-    0%       { stroke-dashoffset: 100; opacity: 1; color: #ff5d5d; }
-    40%      { stroke-dashoffset: 100; }
-    48%      { stroke-dashoffset: 0; }
-    74%      { color: #ff5d5d; }
-    76%      { color: #ff8500; }
-    93%      { opacity: 1; stroke-dashoffset: 0; color: #ff8500; }
-    97%, 100% { opacity: 0; stroke-dashoffset: 0; color: #ff8500; }
+    0%        { stroke-dashoffset: 100; opacity: 1; color: #ff5d5d; }
+    22%       { stroke-dashoffset: 100; }
+    30%       { stroke-dashoffset: 0; }
+    55%       { color: #ff5d5d; }
+    57%       { color: #ff8500; }
+    83%       { opacity: 1; stroke-dashoffset: 0; color: #ff8500; }
+    87%, 100% { opacity: 0; stroke-dashoffset: 0; color: #ff8500; }
   }
   .atk-tag { opacity: 0; animation: tag var(--loop) infinite; }
   .atk-tag rect { fill: #ff5d5d; }
   .atk-tag text { font: 700 8px 'JetBrains Mono Variable', monospace; letter-spacing: 0.1em; fill: #1a0505; }
-  @keyframes tag { 0%, 39% { opacity: 0; } 41%, 74% { opacity: 1; } 76%, 100% { opacity: 0; } }
+  @keyframes tag { 0%, 21% { opacity: 0; } 23%, 55% { opacity: 1; } 57%, 100% { opacity: 0; } }
 
   .ring { fill: none; stroke: var(--t-red); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: ring 1.6s ease-out infinite; }
   @keyframes ring { from { opacity: 0.9; transform: scale(0.6); } to { opacity: 0; transform: scale(1.3); } }
 
-  .plc-l, .c-dot.stateful { animation: lamp var(--loop) infinite; }
-  @keyframes lamp { 0%, 47% { fill: #9ad62a; } 48%, 74% { fill: #ff5d5d; } 75%, 94% { fill: #ff8500; } 96%, 100% { fill: #9ad62a; } }
+  /* Status lamps (PLC lights, server LEDs, stateful card dots) follow the story colors. */
+  .lamp { animation: lamp var(--loop) infinite; }
+  .lamp.twinkle { animation: lamp var(--loop) infinite, twinkle 1.6s steps(2) infinite; }
+  @keyframes lamp { 0%, 28% { fill: #9ad62a; } 30%, 55% { fill: #ff5d5d; } 57%, 85% { fill: #ff8500; } 87%, 100% { fill: #9ad62a; } }
+  @keyframes twinkle { 50% { opacity: 0.3; } }
 
-  /* Footer legend */
-  .plant-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; padding: 0.75rem 1rem; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.66rem; color: var(--t-muted); }
+  /* Footer legend: one per scene, stacked in the same spot. */
+  .foot-swap { display: grid; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+  .foot-swap > * { grid-area: 1 / 1; }
+  .plant-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; padding: 0.75rem 1rem; font-size: 0.66rem; color: var(--t-muted); }
   .count { flex-basis: 100%; }
   .sw { display: inline-block; width: 12px; height: 3px; margin-right: 0.45rem; vertical-align: 2px; border-radius: 2px; }
   .sw.flw { background: var(--t-green); }
@@ -385,6 +903,15 @@ const leader = (c: typeof cards[number]) => {
   .sw.cnt { background: var(--t-amber); }
 
   @media (prefers-reduced-motion: reduce) {
-    .plant *, .plant *::before { animation: none !important; }
+    .plant *, .plant *::before, .ind-tabs * { animation: none !important; }
+    /* Still scenes: the tabs switch which one shows. */
+    .hero-plant[data-scene="1"] .sc-a { opacity: 0; }
+    .hero-plant[data-scene="1"] .sc-b { opacity: 1; }
+    .hero-plant:not([data-scene]) .ind-tab[data-i="0"] .ind-name,
+    .hero-plant[data-scene="0"] .ind-tab[data-i="0"] .ind-name,
+    .hero-plant[data-scene="1"] .ind-tab[data-i="1"] .ind-name { color: var(--t-text); }
+    .hero-plant:not([data-scene]) .ind-tab[data-i="0"] .ind-fill,
+    .hero-plant[data-scene="0"] .ind-tab[data-i="0"] .ind-fill,
+    .hero-plant[data-scene="1"] .ind-tab[data-i="1"] .ind-fill { transform: none; }
   }
 </style>
