@@ -64,7 +64,7 @@ const hasGraphic = Astro.slots.has('graphic');
   /* Graphic variant: purple glow in the top right, the graphic aligned to the content's right edge and
      cropped by the section (overflow: hidden), fading out toward the bottom. */
   .ihero.has-graphic { background: radial-gradient(ellipse 62% 95% at 100% 0%, rgba(147, 0, 254, 0.62), rgba(147, 0, 254, 0.16) 55%, transparent 82%), #000; }
-  .ihero-graphic-wrap { position: absolute; inset: 0; width: min(1240px, 100% - 32px); margin: 0 auto; pointer-events: none; }
+  .ihero-graphic-wrap { position: absolute; z-index: 1; inset: 0; width: min(1240px, 100% - 32px); margin: 0 auto; pointer-events: none; }
   .ihero-graphic { position: absolute; top: clamp(2.75rem, 4.5vw, 4rem); right: 0; width: min(600px, 46%); mask-image: linear-gradient(180deg, #000 55%, transparent 98%); }
   @media (max-width: 1080px) {
     .ihero-graphic { width: 52%; right: -6%; opacity: 0.4; }

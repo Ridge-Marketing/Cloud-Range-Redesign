@@ -95,11 +95,12 @@ const scadaC = P(31, 15.5, 5);
 const pumps = [P(16.5, 22.5, 0.2), P(31, 21.5, 0.2), P(37.5, 15.5, 0.2), P(24.5, 9.25, 0.2)];
 
 // Reading cards (screen coordinates) and the point each one points at.
+// The cards hang 40 units past the panel's sides (the SVG and panel have overflow: visible).
 const cards = [
-  { id: 'intake', x: 12,  y: 20,  n: '01', t: 'Intake',          to: P(7.5, 7, 9) },
-  { id: 'chem',   x: 458, y: 20,  n: '02', t: 'Chemical dosing', to: P(26.75, 5, 6.8) },
-  { id: 'scada',  x: 458, y: 392, n: '03', t: 'SCADA HMI',       to: P(35, 17, 3) },
-  { id: 'treat',  x: 12,  y: 362, n: '04', t: 'Treatment',       to: P(8, 23, 1.6) },
+  { id: 'intake', x: -40, y: 20,  n: '01', t: 'Intake',          to: P(7.5, 7, 9) },
+  { id: 'chem',   x: 510, y: 20,  n: '02', t: 'Chemical dosing', to: P(26.75, 5, 6.8) },
+  { id: 'scada',  x: 510, y: 392, n: '03', t: 'SCADA HMI',       to: P(35, 17, 3) },
+  { id: 'treat',  x: -40, y: 362, n: '04', t: 'Treatment',       to: P(8, 23, 1.6) },
 ];
 const CW = 150;
 const CH = 66;
@@ -275,7 +276,6 @@ const leader = (c: typeof cards[number]) => {
     border: 1px solid var(--t-line);
     border-radius: var(--radius, 10px);
     box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(132, 189, 0, 0.18), 0 0 80px -20px rgba(132, 189, 0, 0.35);
-    overflow: hidden;
     color: var(--t-text);
   }
   .mono { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }
@@ -287,7 +287,7 @@ const leader = (c: typeof cards[number]) => {
   .live b { width: 7px; height: 7px; border-radius: 50%; background: var(--t-red); animation: blink 1.4s infinite; }
   @keyframes blink { 50% { opacity: 0.25; } }
 
-  .plant-svg { display: block; width: 100%; height: auto; }
+  .plant-svg { display: block; width: 100%; height: auto; overflow: visible; }
 
   /* Ground */
   .slab-t { fill: #0f1410; stroke: rgba(154, 214, 42, 0.22); stroke-width: 1; }
@@ -331,7 +331,8 @@ const leader = (c: typeof cards[number]) => {
   /* Cards */
   .leader { fill: none; stroke: rgba(255, 255, 255, 0.25); stroke-width: 0.8; stroke-dasharray: 2 3; }
   .anchor { fill: var(--t-green); }
-  .c-bg { fill: rgba(12, 16, 13, 0.92); }
+  .card { filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.65)); }
+  .c-bg { fill: #0c100d; }
   .c-b { fill: none; stroke: rgba(154, 214, 42, 0.45); stroke-width: 1; }
   .c-b.b-red { stroke: var(--t-red); }
   .c-b.b-amber { stroke: var(--t-amber); }
@@ -376,16 +377,13 @@ const leader = (c: typeof cards[number]) => {
 
   /* Footer legend */
   .plant-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; padding: 0.75rem 1rem; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.66rem; color: var(--t-muted); }
-  .count { margin-left: auto; }
+  .count { flex-basis: 100%; }
   .sw { display: inline-block; width: 12px; height: 3px; margin-right: 0.45rem; vertical-align: 2px; border-radius: 2px; }
   .sw.flw { background: var(--t-green); }
   .sw.chm { background: var(--t-purple); }
   .sw.atk { background: var(--t-red); }
   .sw.cnt { background: var(--t-amber); }
 
-  @media (max-width: 640px) {
-    .count { margin-left: 0; }
-  }
   @media (prefers-reduced-motion: reduce) {
     .plant *, .plant *::before { animation: none !important; }
   }

@@ -52,6 +52,11 @@ const industryIcons: Record<string, IconName> = {
   'MSSPs':                   'shield-halved',
 };
 const assumed   = ['Training completed', 'Tools deployed', 'AI tested in isolation', 'Annual tabletop'];
+// Live score callout on the hero graphic: human blue team vs the SOC agent.
+const scores = [
+  { who: 'Blue team', kind: 'human', score: 87 },
+  { who: 'SOC agent', kind: 'ai',    score: 74 },
+];
 const validated = ['Performance under live attack', 'Detection proven in your stack', 'Agents scored on real decisions', 'Continuous, measured improvement'];
 
 
@@ -95,14 +100,23 @@ const tactics = [
             <h1>Don’t Assume You’re Ready for an Attack. <span class="prove">Prove it.</span></h1>
             <p class="lede">{hero.body}</p>
             <div class="hero-ctas">
-              <a href="#demo" class="btn btn-purple btn-lg">Get a demo</a>
-              <a href="#how" class="btn btn-ghost btn-lg">See how it works</a>
+              <a href="#demo" class="btn btn-purple btn-lg">Get a Demo</a>
+              <a href="#how" class="btn btn-ghost btn-lg">See How It Works</a>
             </div>
           </div>
 
           <!-- Isometric water-treatment range: live flow, an attack, then containment (CSS-only loop) -->
           <div class="hero-vis">
             <HeroPlant />
+            <div class="score-chip" aria-label="Live exercise scores">
+              {scores.map((s) => (
+                <div class="score">
+                  <p class="mono label">{s.who}</p>
+                  <p class="num">{s.score}<small>/100</small></p>
+                  <div class:list={['meter', s.kind]}><span style={`width:${s.score}%`}></span></div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -223,7 +237,7 @@ const tactics = [
             <ul class="checks">
               {aiPoints.map((c) => <li>{c}</li>)}
             </ul>
-            <a href="#demo" class="btn btn-ghost">Explore AI validation</a>
+            <a href="#demo" class="btn btn-ghost">Explore AI Validation</a>
           </div>
           <div class="trace" role="img" aria-label="Example decision trace: a SOC agent detects and classifies credential dumping, escalates, and a human analyst approves containment">
             <div class="trace-head">
@@ -400,7 +414,7 @@ const tactics = [
   .hero { position: relative; overflow: hidden; padding: 5.5rem 0 6rem; }
   .hero::after { content: ''; position: absolute; width: 720px; height: 720px; right: -120px; top: -200px; background: radial-gradient(closest-side, rgba(132, 189, 0, 0.42), transparent); pointer-events: none; }
   /* Purple glow in the bottom right corner, behind the plant graphic. */
-  .hero::before { content: ''; position: absolute; width: 820px; height: 820px; right: -260px; bottom: -380px; background: radial-gradient(closest-side, rgba(147, 0, 254, 0.5), transparent); pointer-events: none; }
+  .hero::before { content: ''; position: absolute; width: 820px; height: 820px; right: -121px; bottom: -120px; background: radial-gradient(closest-side, rgba(147, 0, 254, 0.25), transparent); pointer-events: none; }
   .hero-in { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1.15fr; gap: 3.5rem; align-items: center; }
   /* Hero headline: Space Grotesk Medium lead-in, then "PROVE IT." in the stencil face with a lime-to-mint gradient. */
   h1 { font-size: clamp(2rem, 3.65vw, 3.25rem); font-weight: 500; letter-spacing: -0.027em; line-height: 1.28; }
@@ -573,6 +587,16 @@ const tactics = [
 
   .hero-in > * { min-width: 0; }
   .hero-vis { position: relative; }
+  /* Score callout: sits in the panel's title bar between "process view" and LIVE, straddling the top edge. */
+  .score-chip { position: absolute; z-index: 2; top: -28px; right: 70px; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; width: 180px; padding: 0.55rem 0.7rem 0.35rem; background: rgba(14, 18, 15, 0.94); backdrop-filter: blur(10px); border: 1px solid var(--line-2); border-radius: var(--radius); box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.75); }
+  .score-chip .label { font-size: 0.55rem; color: var(--muted); white-space: nowrap; }
+  .score-chip .num { font-size: 1.05rem; margin-top: 0.05rem; }
+  .score-chip .num small { font-size: 0.6rem; }
+  .score-chip .meter { height: 4px; margin: 0.3rem 0 0.25rem; }
+  @media (max-width: 1080px) { .score-chip { right: calc(7% + 70px); } }
+  @media (max-width: 640px) { .score-chip { position: static; width: auto; margin-top: 0.75rem; } }
+  /* HeroPlant's cards hang ~6.5% past the panel's sides; on one column, pad so they stay on screen. */
+  @media (max-width: 1080px) { .hero-vis { padding-inline: 7%; } }
 
   .floor { position: relative; min-height: 640px; display: grid; align-items: end; }
   .floor-img { position: absolute; inset: 0; }
