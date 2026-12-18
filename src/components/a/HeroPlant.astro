@@ -1,5 +1,6 @@
 ---
-import Icon from '../Icon.astro';
+import Icon      from '../Icon.astro';
+import PlantHead from './PlantHead.astro';
 // A v2 homepage hero: two isometric "ranges" in one console frame, drawn in SVG from computed iso
 // boxes and cylinders (shapes move by grid units). The frame, ground slab, legend layout and cards
 // stay put; the scenes crossfade on a 10s loop:
@@ -486,7 +487,7 @@ const industries: { name: string; scene?: number }[] = [
       <polygon points={itDesk.left} class="desk-l" /><polygon points={itDesk.right} class="f-r" /><polygon points={itDesk.top} class="f-t" />
       {itMons.map((m) => <><polygon points={m.stand.left} class="f-l" /><polygon points={m.screen.left} class="it-screen" /><polygon points={m.screen.right} class="f-r" /><polygon points={m.screen.top} class="f-t" /></>)}
       <polygon points={itChair.seat.left} class="seat-l" /><polygon points={itChair.seat.right} class="seat-r" /><polygon points={itChair.seat.top} class="seat-t" />
-      <path d={itTech.body.body} class="pp-staff" /><circle cx={f(itTech.head[0])} cy={f(itTech.head[1])} r="2.6" class="pp-head" />
+      <path d={itTech.body.body} class="pp-staff" /><PlantHead x={itTech.head[0]} y={itTech.head[1]} i={0} />
       <polygon points={itChair.back.left} class="seat-l" /><polygon points={itChair.back.right} class="seat-r" /><polygon points={itChair.back.top} class="seat-t" />
       <g class="st-a"><ellipse cx={f(ringB[0])} cy={f(ringB[1])} rx="34" ry="20" class="ring" /></g>
 
@@ -498,11 +499,11 @@ const industries: { name: string; scene?: number }[] = [
       <polygon points={botWalls[0].left} class="w-l" /><polygon points={botWalls[0].right} class="w-r" /><polygon points={botWalls[0].top} class="w-t" />
 
       {chairs.map((c) => <><polygon points={c.seat.left} class="seat-l" /><polygon points={c.seat.right} class="seat-r" /><polygon points={c.seat.top} class="seat-t" /><polygon points={c.back.left} class="seat-l" /><polygon points={c.back.right} class="seat-r" /><polygon points={c.back.top} class="seat-t" /></>)}
-      {seated.map((p) => <><path d={p.body.body} class="pp-body" /><circle cx={f(p.head[0])} cy={f(p.head[1])} r="2.6" class="pp-head" /></>)}
-      {staff.map((p) => <><path d={p.body.body} class="pp-staff" /><circle cx={f(p.head[0])} cy={f(p.head[1])} r="2.6" class="pp-head" /></>)}
+      {seated.map((p, i) => <><path d={p.body.body} class="pp-body" /><PlantHead x={p.head[0]} y={p.head[1]} i={1 + i} /></>)}
+      {staff.map((p, i) => <><path d={p.body.body} class="pp-staff" /><PlantHead x={p.head[0]} y={p.head[1]} i={3 + i} /></>)}
       <polygon points={reception.left} class="desk-l" /><polygon points={reception.right} class="f-r" /><polygon points={reception.top} class="f-t" />
       <polygon points={recScreen.left} class="screen chem" /><polygon points={recScreen.right} class="f-r" /><polygon points={recScreen.top} class="f-t" />
-      {visitors.map((p) => <><path d={p.body.body} class="pp-body" /><circle cx={f(p.head[0])} cy={f(p.head[1])} r="2.6" class="pp-head" /></>)}
+      {visitors.map((p, i) => <><path d={p.body.body} class="pp-body" /><PlantHead x={p.head[0]} y={p.head[1]} i={5 + i} /></>)}
       <polygon points={botWalls[1].left} class="w-l" /><polygon points={botWalls[1].right} class="w-r" /><polygon points={botWalls[1].top} class="w-t" />
 
       <polygon points={shelf.left} class="f-l" /><polygon points={shelf.right} class="f-r" /><polygon points={shelf.top} class="f-t" />
@@ -769,7 +770,6 @@ const industries: { name: string; scene?: number }[] = [
   .desk-l { fill: #2c352e; }
   .pp-body { fill: #8c988f; }
   .pp-staff { fill: #7bcae8; }
-  .pp-head { fill: #e9c9a8; }
   .screen.chem { fill: var(--t-purple); }
   .rec-card { fill: #0c100d; stroke-width: 1.2; animation: rec var(--loop) infinite; stroke: var(--t-purple); }
   .rec-avatar { fill: var(--t-purple); }
