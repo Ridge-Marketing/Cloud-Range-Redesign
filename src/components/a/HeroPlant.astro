@@ -209,10 +209,17 @@ const mri   = {
   desk:   box(4.6, 8.2, 0.3, 2.4, 0.8, 0.9),
 };
 const icu    = [12.9, 17.4].map((x) => ({ bed: bed(x, 4.8), mon: monitor(x + 2.2, 4.7) }));
-const racks  = [22, 23.6, 25.2, 26.8].map((x) => ({
-  rack: box(x, 4.7, 0.3, 1.1, 3.2, 2.1),
-  dots: [x + 0.3, x + 0.75].flatMap((dx) => [0.75, 1.15, 1.55, 1.95].map((z) => P(dx, 7.9, z))),
+// IT room (was a wall of racks): two racks in the back corner, a network switch on the back wall,
+// and a workstation with two monitors and a tech at the desk. The monitors follow the story colors.
+const racks  = [27.1, 28.5].map((x) => ({
+  rack: box(x, 4.4, 0.3, 1.2, 1.9, 2.1),
+  dots: [x + 0.3, x + 0.8].flatMap((dx) => [0.75, 1.15, 1.55, 1.95].map((z) => P(dx, 6.3, z))),
 }));
+const itSwitch = { body: box(24.4, 4.15, 1.3, 2, 0.4, 0.55), ports: range(24.7, 26.1, 0.35).map((x) => P(x, 4.55, 1.55)) };
+const itDesk   = box(21.6, 5.6, 0.3, 4.2, 1.1, 0.75);
+const itMons   = [22, 23.9].map((x) => ({ stand: box(x + 0.55, 5.8, 1.05, 0.2, 0.2, 0.25), screen: box(x, 5.75, 1.3, 1.4, 0.12, 0.85) }));
+const itChair  = { seat: box(22.9, 7.4, 0.3, 1, 1, 0.45), back: box(22.9, 8.25, 0.75, 1, 0.18, 0.7) };
+const itTech   = person(23.4, 7.9, 0.75, 0.6);
 const topWalls = [wall(12, 4, 12, 9.5), wall(16.5, 4, 16.5, 9.5), wall(21, 4, 21, 9.5)];
 const midWalls = [
   ...[[4, 8], [9.5, 13.5], [15, 18], [19.5, 25.3], [26.8, 30]].map(([a, b]) => wall(a, 9.5, b, 9.5)),
@@ -239,45 +246,53 @@ const recordAt  = P(17.3, 15.9, 3.1);
 const rooms = [
   { t: 'MRI',       at: label(4.6, 9) },
   { t: 'ICU',       at: label(12.5, 9) },
-  { t: 'SERVERS',   at: label(21.5, 9) },
+  { t: 'IT',        at: label(21.5, 9) },
   { t: 'ER',        at: label(11.6, 17.6) },
   { t: 'RECEPTION', at: label(14.4, 11.9) },
   { t: 'PHARMACY',  at: label(21.5, 17.6) },
 ];
 
-const ehrLink  = line([[24, 9.6], [24, 10.7], [18.6, 10.7], [18.6, 15.5]], 0.33);
+const ehrLink  = line([[28.4, 6.5], [28.4, 7.4], [26.05, 7.4], [26.05, 10.7], [18.6, 10.7], [18.6, 15.5]], 0.33);
 const attackP  = line([[30, 6.5], [26.6, 6.5], [26.6, 10.05], [10.1, 10.05], [10.1, 17.2]], 0.34);
-const ringB    = P(25.5, 6.5, 2.2);
+const ringB    = P(28.4, 5.6, 1.4);
 const monitors = [{ p: P(13.65, 6.15, 1.08), c: '' }, { p: P(18.15, 6.15, 1.08), c: 'purple' }, { p: P(8.75, 13.05, 1.08), c: '' }];
 
 // ── Cards (same slots in both scenes) ───────────────────────────────────────
 // The cards hang 40 units past the panel's sides (the SVG and panel have overflow: visible).
 type CardState = { v: string; u?: string; s: string };
 type Card = { x: number; y: number; n: string; t: string; to: [number, number]; normal: CardState; alert?: CardState; contained?: CardState };
-const slot = { tl: { x: -40, y: 20 }, tr: { x: 510, y: 20 }, br: { x: 510, y: 392 }, bl: { x: -40, y: 362 } };
+// Each scene places its own cards next to what they describe (x, y = the card's top-left in SVG units;
+// cards may hang up to 40 units past the panel's sides). Leaders run from the side facing the anchor.
 
 const cardsA: Card[] = [
-  { ...slot.tl, n: '01', t: 'Intake',          to: P(7.5, 7, 9),       normal: { v: '1,200', u: 'GPM', s: 'Tank level 45.2 ft' } },
-  { ...slot.tr, n: '02', t: 'Chemical dosing', to: P(26.75, 5, 6.8),   normal: { v: '2.0', u: 'ppm', s: 'Setpoint 2.0 ppm' },
+  { x: 60,  y: 6,   n: '01', t: 'Intake',          to: P(7.5, 7, 9),       normal: { v: '1,200', u: 'GPM', s: 'Tank level 45.2 ft' } },
+  { x: 486, y: 92,  n: '02', t: 'Chemical dosing', to: P(26.75, 5, 6.8),   normal: { v: '2.0', u: 'ppm', s: 'Setpoint 2.0 ppm' },
     alert: { v: '200.0', u: 'ppm', s: '⚠ Setpoint overwritten' }, contained: { v: '2.0', u: 'ppm', s: 'Contained · setpoint restored' } },
-  { ...slot.br, n: '03', t: 'SCADA HMI',       to: P(35, 17, 3),       normal: { v: 'Nominal', s: '4 / 4 controllers healthy' },
+  { x: 508, y: 362, n: '03', t: 'SCADA HMI',       to: P(35, 17, 3),       normal: { v: 'Nominal', s: '4 / 4 controllers healthy' },
     alert: { v: 'Compromised', s: '⚠ Unauthorized PLC write' }, contained: { v: 'Isolated', s: 'Blue team contained it' } },
-  { ...slot.bl, n: '04', t: 'Treatment',       to: P(8, 23, 1.6),      normal: { v: '800', u: 'GPM', s: 'Turbidity 0.3 NTU' } },
+  { x: -36, y: 282, n: '04', t: 'Treatment',       to: P(8, 23, 1.6),      normal: { v: '800', u: 'GPM', s: 'Turbidity 0.3 NTU' } },
 ];
 const cardsB: Card[] = [
-  { ...slot.tl, n: '01', t: 'ER arrivals',     to: SB(twPad.c),                 normal: { v: 'Accepting', s: 'Next arrival 6 min' },
+  { x: -36, y: 8,   n: '01', t: 'ER arrivals',     to: SB(twPad.c),                 normal: { v: 'Accepting', s: 'Next arrival 6 min' },
     alert: { v: 'Diverting', s: '⚠ Ambulances rerouted' }, contained: { v: 'Accepting', s: 'Downtime procedures on' } },
-  { ...slot.tr, n: '02', t: 'EHR servers',     to: SB(M(P(25, 6, 2.4))),        normal: { v: 'Online', s: 'Records in sync' },
+  { x: 500, y: 112, n: '02', t: 'EHR servers',     to: SB(M(P(28.4, 5.4, 2.4))),    normal: { v: 'Online', s: 'Records in sync' },
     alert: { v: 'Encrypting', s: '⚠ Ransomware on EHR-02' }, contained: { v: 'Isolated', s: 'Restored from backup' } },
-  { ...slot.br, n: '03', t: 'Reception',       to: SB(M(P(17.3, 16.2, 1.4))),   normal: { v: 'Checking in', s: 'Patient records verified' },
+  { x: 384, y: 352, n: '03', t: 'Reception',       to: SB(M(P(17.3, 16.2, 1.4))),   normal: { v: 'Checking in', s: 'Patient records verified' },
     alert: { v: 'Locked out', s: '⚠ EHR unreachable' }, contained: { v: 'On paper', s: 'Downtime intake forms' } },
-  { ...slot.bl, n: '04', t: 'Door access',     to: SB(lockAt),                  normal: { v: 'Auto', s: '14 doors · badges online' },
+  { x: -36, y: 296, n: '04', t: 'Door access',     to: SB(lockAt),                  normal: { v: 'Auto', s: '14 doors · badges online' },
     alert: { v: 'Held shut', s: '⚠ Controller compromised' }, contained: { v: 'Manual', s: 'Override engaged' } },
 ];
 
 const CW = 150;
 const CH = 66;
-const leader = (c: Card) => `M${c.x < 300 ? c.x + CW : c.x} ${c.y + CH / 2} L${f(c.to[0])} ${f(c.to[1])}`;
+const leader = (c: Card) => {
+  // Start from the card edge facing the anchor: a side if the anchor is beside the card, else top/bottom.
+  const [ax, ay] = c.to;
+  const beside   = ax < c.x || ax > c.x + CW;
+  const sx       = beside ? (ax < c.x ? c.x : c.x + CW) : Math.min(Math.max(ax, c.x + 12), c.x + CW - 12);
+  const sy       = beside ? c.y + CH / 2 : (ay < c.y ? c.y : c.y + CH);
+  return `M${f(sx)} ${f(sy)} L${f(ax)} ${f(ay)}`;
+};
 
 // Industry switcher (the panel's last row): every industry the client lists, the ones with a scene
 // first. `scene` is the scene index (sc-a = 0, sc-b = 1, …); industries without one show dimmed
@@ -460,13 +475,20 @@ const industries: { name: string; scene?: number }[] = [
           <polygon points={topWalls[i + 1].left} class="w-l" /><polygon points={topWalls[i + 1].right} class="w-r" /><polygon points={topWalls[i + 1].top} class="w-t" />
         </>
       ))}
+      <polygon points={itSwitch.body.left} class="f-l" /><polygon points={itSwitch.body.right} class="f-r" /><polygon points={itSwitch.body.top} class="f-t" />
+      {itSwitch.ports.map(([x, y], j) => <circle cx={f(x)} cy={f(y)} r="0.8" class="lamp twinkle" style={`animation-delay: 0s, -${(j * 0.29) % 1.6}s`} />)}
       {racks.map((r, i) => (
         <>
           <polygon points={r.rack.left} class="rack-l" /><polygon points={r.rack.right} class="rack-r" /><polygon points={r.rack.top} class="f-t" />
           {r.dots.map(([x, y], j) => <circle cx={f(x)} cy={f(y)} r="0.95" class="lamp twinkle" style={`animation-delay: 0s, -${((i * 8 + j) * 0.37) % 1.6}s`} />)}
         </>
       ))}
-      <g class="st-a"><ellipse cx={f(ringB[0])} cy={f(ringB[1])} rx="46" ry="26" class="ring" /></g>
+      <polygon points={itDesk.left} class="desk-l" /><polygon points={itDesk.right} class="f-r" /><polygon points={itDesk.top} class="f-t" />
+      {itMons.map((m) => <><polygon points={m.stand.left} class="f-l" /><polygon points={m.screen.left} class="it-screen" /><polygon points={m.screen.right} class="f-r" /><polygon points={m.screen.top} class="f-t" /></>)}
+      <polygon points={itChair.seat.left} class="seat-l" /><polygon points={itChair.seat.right} class="seat-r" /><polygon points={itChair.seat.top} class="seat-t" />
+      <path d={itTech.body.body} class="pp-staff" /><circle cx={f(itTech.head[0])} cy={f(itTech.head[1])} r="2.6" class="pp-head" />
+      <polygon points={itChair.back.left} class="seat-l" /><polygon points={itChair.back.right} class="seat-r" /><polygon points={itChair.back.top} class="seat-t" />
+      <g class="st-a"><ellipse cx={f(ringB[0])} cy={f(ringB[1])} rx="34" ry="20" class="ring" /></g>
 
       {midWalls.map((w) => <><polygon points={w.left} class="w-l" /><polygon points={w.right} class="w-r" /><polygon points={w.top} class="w-t" /></>)}
 
@@ -780,6 +802,8 @@ const industries: { name: string; scene?: number }[] = [
   .pad, .blanket { fill: #7bcae8; }
   .blanket.dim { fill: #4f97b3; }
   .screen { fill: #9ad62a; opacity: 0.8; }
+  .it-screen { fill: #7bcae8; animation: it-screen var(--loop) infinite; }
+  @keyframes it-screen { 0%, 28% { fill: #7bcae8; } 30%, 55% { fill: #ff5d5d; } 57%, 85% { fill: #ff8500; } 87%, 100% { fill: #7bcae8; } }
   .curtain { fill: rgba(147, 0, 254, 0.35); }
   .seat-t { fill: #7a2fd0; }
   .seat-l { fill: #5a1f9e; }
